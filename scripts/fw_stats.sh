@@ -12,6 +12,8 @@
 #   a_accept a_drop     iptables counters of config A (0 for B)
 #   fwd               packets that left on the outgoing VLAN to <dst_port>
 #   cpus              which CPU processed the packets, e.g. cpu3:2000
+#   nft_ns nft_calls  netfilter timer (fw_setup.sh ... trace): ns spent in nft_do_chain at the
+#                     FORWARD hook and the number of calls (0 when the timer is not attached)
 #   cpu_busy cpu_sirq cpu_total   CPU time of all CPUs from /proc/stat (jiffies):
 #                     busy = user+nice+system+irq+softirq, sirq = softirq
 #                     (packet processing runs in softirq), total = all states
@@ -79,8 +81,16 @@ case "${1:-read}" in
 d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")' 2>/dev/null || true)
         fwd=0
         [ -n "$CMID" ] && fwd=$(dump_percpu "$CMID" | grep -oP 'k0=\K[0-9]+' || echo 0)
+        nft_ns=0; nft_calls=0
+        NMID=$($BPFTOOL -j map show name nft_stats 2>/dev/null | python3 -c 'import json,sys
+d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")' 2>/dev/null || true)
+        if [ -n "$NMID" ]; then
+            d=$(dump_percpu "$NMID")
+            nft_ns=$(grep -oP 'k0=\K[0-9]+' <<<"$d" || echo 0)
+            nft_calls=$(grep -oP 'k1=\K[0-9]+' <<<"$d" || echo 0)
+        fi
         read -r cpu_busy cpu_sirq cpu_total < <(awk '/^cpu /{b=$2+$3+$4+$7+$8; print b, $8, b+$5+$6+$9}' /proc/stat)
-        echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total"
+        echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total nft_ns=$nft_ns nft_calls=$nft_calls"
         ;;
     freq)
         # Samples the CPU clock of every core 2x per second for <secs> (run it DURING

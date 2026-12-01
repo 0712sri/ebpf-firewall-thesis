@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/fw_setup.sh — switch the firewall config on casual-lamb
 #
-# Usage: sudo bash scripts/fw_setup.sh <a|b0|b1|b2|off|status> [N]
+# Usage: sudo bash scripts/fw_setup.sh <a|b0|b1|b2|off|status> [N] [trace]
 #   N = rule set size: 10 (default), 100, 1000 (rules/config_a_N.rules, obj/nN/)
 #   a       iptables (config_a_setup.sh), scoped to the test VLAN
 #   b0      eBPF empty baseline   (obj/nN/firewall_b0.bpf.o)
@@ -9,6 +9,8 @@
 #   b2      eBPF compressed       (obj/nN/firewall_b2.bpf.o)
 #   off     remove everything this script ever adds
 #   status  show what is active
+#   trace   also time netfilter (obj/nft_timer.bpf.o, fentry/fexit on nft_do_chain at FORWARD):
+#           gives config A a per-packet time like bpf_stats gives B. Observes only.
 #
 # Every config also gets the egress counter on the outgoing VLAN (packets
 # actually forwarded to smooth-gecko). Only the two test VLAN interfaces are
@@ -22,6 +24,8 @@ IFACE_IN=enp0s25.3155     # from apt-kitten   (B attaches here, A filters -i her
 IFACE_OUT=enp0s25.3154    # to smooth-gecko   (egress counter)
 CFG=${1:-status}
 N=${2:-10}                # rule set size (10, 100, 1000)
+TRACE=${3:-}              # "trace" = also attach the netfilter timer
+NFT_PIN=/sys/fs/bpf/nft_timer
 OBJ=obj/n$N              # make builds obj/n10, obj/n100, obj/n1000
 
 off() {
@@ -34,6 +38,13 @@ off() {
     tc qdisc del dev "$IFACE_IN"  clsact 2>/dev/null || true    # B0/B1/B2 hook
     tc qdisc del dev "$IFACE_OUT" clsact 2>/dev/null || true    # egress counter
     sysctl -qw kernel.bpf_stats_enabled=0
+    rm -rf "$NFT_PIN"                                          # netfilter timer (trace)
+}
+
+trace_on() {
+    [ "$TRACE" = trace ] || return 0
+    [ -f obj/nft_timer.bpf.o ] || { echo "missing obj/nft_timer.bpf.o (run make)"; off; exit 1; }
+    /usr/sbin/bpftool prog loadall obj/nft_timer.bpf.o "$NFT_PIN" autoattach
 }
 
 counter_on() {
@@ -48,6 +59,7 @@ status() {
     echo "ingress $IFACE_IN : $(tc filter show dev "$IFACE_IN" ingress 2>/dev/null | grep -oP 'name \K\S+' || echo none)"
     echo "egress $IFACE_OUT : $(tc filter show dev "$IFACE_OUT" egress 2>/dev/null | grep -oP 'name \K\S+' || echo none)"
     echo "bpf_stats     : $(sysctl -n kernel.bpf_stats_enabled)"
+    echo "nft timer     : $([ -d "$NFT_PIN" ] && echo on || echo off)"
     echo "rule set      : $(iptables -S ALLOW 2>/dev/null | grep -c -- "-A ALLOW" | awk '{print ($1 ? $1+3 " rules (A)" : "-")}')"
 }
 
@@ -59,12 +71,14 @@ case "$CFG" in
         off
         IFACE_IN=$IFACE_IN bash scripts/config_a_setup.sh load "$N" >/dev/null
         counter_on
+        trace_on
         ;;
     b0|b2)
         off
         [ -f "$OBJ/firewall_${CFG}.bpf.o" ] || { echo "missing $OBJ/firewall_${CFG}.bpf.o (run make)"; exit 1; }
         bash scripts/tc_attach.sh attach "$IFACE_IN" "$OBJ/firewall_${CFG}.bpf.o" tc >/dev/null
         counter_on
+        trace_on
         sysctl -qw kernel.bpf_stats_enabled=1
         ;;
     b1)
@@ -78,12 +92,13 @@ case "$CFG" in
         tc filter show dev "$IFACE_IN" ingress | grep -q chain_input \
             || { echo "B1 did not attach:"; cat /tmp/b1_loader.log; off; exit 1; }
         counter_on
+        trace_on
         sysctl -qw kernel.bpf_stats_enabled=1
         ;;
     status)
         ;;
     *)
-        echo "Usage: $0 <a|b0|b1|b2|off|status>"; exit 1
+        echo "Usage: $0 <a|b0|b1|b2|off|status> [N] [trace]"; exit 1
         ;;
 esac
 status

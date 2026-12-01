@@ -22,6 +22,7 @@ PPS=${3:-30000}
 COUNT=${4:-300000}
 PKT_SIZE=${5:-64}
 RULES=${6:-10}                               # rule set size: 10, 100, 1000
+TRACE=$([ "${TRACE_NFT:-0}" = 1 ] && echo trace || true)   # TRACE_NFT=1: also time netfilter
 
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
 REPO=srinika/ebpf-firewall-thesis            # relative to ~ on casual-lamb
@@ -42,7 +43,7 @@ cleanup() { rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; rm -f "$FQ"
 trap cleanup EXIT
 
 # 1. config
-lamb "sudo bash scripts/fw_setup.sh $CFG $RULES"
+lamb "sudo bash scripts/fw_setup.sh $CFG $RULES $TRACE"
 lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 
 # 2.-4. before / traffic / after
@@ -66,14 +67,18 @@ errs=$(grep -oP 'errors: \K[0-9]+' <<<"$pg" | tail -1 || echo 0)
 usec=$(grep -oP 'Result: OK: \K[0-9]+' <<<"$pg" || echo 0)
 run_cnt=$(delta run_cnt); run_ns=$(delta run_ns)
 ns_pkt=$(awk -v n="$run_ns" -v c="$run_cnt" 'BEGIN{ if (c>0) printf "%.2f", n/c; else print "" }')
+nft_ns=$(delta nft_ns); nft_calls=$(delta nft_calls)
+# netfilter time per call of nft_do_chain at FORWARD (one call per packet). For A this is the
+# counterpart of B's ns_per_pkt; for B it is the netfilter work every packet still passes (Docker).
+nft_ns_call=$(awk -v n="$nft_ns" -v c="$nft_calls" 'BEGIN{ if (c>0) printf "%.2f", n/c; else print "" }')
 pct() { awk -v a="$1" -v b="$2" 'BEGIN{ if (b>0) printf "%.2f", 100*a/b; else print "" }'; }
 cpu_total=$(delta cpu_total)
 cpu_busy_pct=$(pct "$(delta cpu_busy)" "$cpu_total")      # all CPUs of casual-lamb
 cpu_sirq_pct=$(pct "$(delta cpu_sirq)" "$cpu_total")
 expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && echo drop || echo accept)
 
-header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all"
-line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$(delta fwd),$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq")"
+header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call"
+line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$(delta fwd),$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq"),$nft_ns,$nft_calls,$nft_ns_call"
 
 mkdir -p "$(dirname "$RESULTS")"
 [ -f "$RESULTS" ] || echo "$header" > "$RESULTS"

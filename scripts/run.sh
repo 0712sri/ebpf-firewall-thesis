@@ -7,6 +7,7 @@
 #   bash scripts/run.sh b1 3 "100"            # quick: 3 reps, only 100 rules
 #   bash scripts/run.sh all 5 "10" 140000     # high rate (near the 100 Mbit line rate)
 #   bash scripts/run.sh all 3 "1000" "60000 90000 120000"   # rate sweep: several rates, one folder
+#   bash scripts/run.sh all 3 1000 60000,90000,120000         # the same without quotes (for NTAS)
 #
 # Each run takes ~15 s (10 s traffic). One config with the defaults:
 # 3 sizes x 4 positions x 15 reps = 180 runs = ~40 min; "all" = ~2.6 h. Use tmux.
@@ -24,21 +25,22 @@ export HOME=${HOME:-/home/ubuntu}
 
 CFG=${1:?usage: run.sh <a|b0|b1|b2|all> [reps] [\"rule sizes\"] [\"pps ...\"]}
 REPS=${2:-15}
-SIZES=${3:-"10 100 1000"}
-RATES=${4:-30000}                        # one rate or several: "60000 90000 120000"
+SIZES=${3:-"10 100 1000"}; SIZES=${SIZES//,/ }      # "100 1000" or 100,1000 (NTAS: no quotes)
+RATES=${4:-30000}; RATES=${RATES//,/ }   # one rate or several: "60000 90000" or 60000,90000
 case "$CFG" in
     all) CONFIGS="a b0 b1 b2" ;;
     a|b0|b1|b2) CONFIGS=$CFG ;;
     *) echo "config must be a, b0, b1, b2 or all"; exit 1 ;;
 esac
 
-OUT=$HOME/srinika/results/${CFG}_$(date +%Y%m%d_%H%M%S)${NTAS_TAG:+_$NTAS_TAG}   # NTAS: ..._exp<id>_run<id>
+NFT=$([ "${TRACE_NFT:-0}" = 1 ] && echo _nft || true)   # TRACE_NFT=1 bash scripts/run.sh ...: also time netfilter (A)
+OUT=$HOME/srinika/results/${CFG}_$(date +%Y%m%d_%H%M%S)${NFT}${NTAS_TAG:+_$NTAS_TAG}   # NTAS: ..._exp<id>_run<id>
 mkdir -p "$OUT"
 LOG=$OUT/run.log
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
 
 {
-echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)"
+echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)  netfilter timer=${TRACE_NFT:-0}"
 echo "[run] repo $(git rev-parse --short HEAD 2>/dev/null) on $(hostname), started $(date)"
 
 # preflight: casual-lamb has the same code and built objects for every size, nothing active

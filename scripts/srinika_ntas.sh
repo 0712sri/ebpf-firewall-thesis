@@ -7,8 +7,9 @@
 #   srinika_ntas.sh run <a|b0|b1|b2|all> [reps] ["rule sizes"] ["pps ..."]   a whole measurement (run.sh)
 #   srinika_ntas.sh <a|b0|b1|b2> <best|middle|worst|miss> [pps] [count] [pkt_size] [rules]   one run (fwexp.sh)
 #
-#   e.g.  srinika_ntas.sh run all 1 "10"                    quick check, 16 runs, ~4 min
-#         srinika_ntas.sh run all 3 "1000" "30000 60000 90000 120000 140000"   rate sweep, ~1 h
+#   Lists with commas, no quotes (NTAS cannot take quotes inside the command):
+#   e.g.  srinika_ntas.sh run all 1 10                       quick check, 16 runs, ~5 min
+#         srinika_ntas.sh run all 3 1000 30000,60000,90000,120000,140000   rate sweep, ~1 h
 #         srinika_ntas.sh b2 worst 30000 300000 64 1000      one run, 10 s
 #
 # Results: run -> ~/srinika/results/<config>_<date>_exp<EXPID>_run<RUNID>/ (results.csv, summary.txt, ...)
