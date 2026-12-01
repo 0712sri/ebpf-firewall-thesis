@@ -58,7 +58,8 @@ def load(paths):
     for f in files:
         run = os.path.basename(os.path.dirname(os.path.abspath(f)))
         for r in csv.DictReader(open(f)):
-            r["run"] = run
+            # a run with several packet sizes (PKT_SIZES="64 imix") is analysed as one run per size
+            r["run"] = run if r.get("pkt_size", "64") == "64" else f"{run}_{r['pkt_size']}"
             r["pps"], r["rules"], r["sent"], r["fwd"] = int(r["pps"]), int(r["rules"]), int(r["sent"]), int(r["fwd"])
             r["ns"] = float(r["ns_per_pkt"]) if r.get("ns_per_pkt") else None
             # netfilter timer (TRACE_NFT=1 runs): ns in nft_do_chain at FORWARD per packet sent.
@@ -420,7 +421,8 @@ def main():
     sizes = defaultdict(set)
     for s in summ:
         sizes[(s["run"], s["pps"])].add(s["rules"])
-    main_run, main_pps = max(sizes, key=lambda k: (len(sizes[k]), k[1] == 30000))
+    main_run, main_pps = max((k for k in sizes if not k[0].endswith("_imix")),
+                             key=lambda k: (len(sizes[k]), k[1] == 30000, k[0]))
     fits = per_rule_cost(summ)
 
     write_csv("summary.csv", summ)
@@ -453,6 +455,36 @@ def main():
     md.append(md_table(["run", "pps", "rules", "config", "ns per rule", "± 95% CI"],
               [[f["run"].replace("all_", ""), f"{f['pps']:,}", f["rules"], f["config"].upper(), fmt(f["ns_per_rule"], 2),
                 fmt(f["ns_per_rule_ci"], 2)] for f in fits]))
+    # 64 B vs IMIX, same run, same rate (PKT_SIZES="64 imix")
+    S = {(s["run"], s["pps"], s["rules"], s["config"], s["position"]): s for s in summ}
+    pairs = [(S[k], S[(k[0] + "_imix",) + k[1:]]) for k in sorted(S, key=lambda k: (k[0], k[2], CFG.index(k[3]), POS.index(k[4])))
+             if (k[0] + "_imix",) + k[1:] in S]
+    if pairs:
+        md.append("\n## 64-byte frames vs IMIX (7:4:1 of 64/594/1518 B), same run and rate\n\n"
+                  "The firewall reads only the headers, so per-packet time should not depend on frame size.\n\n")
+        md.append(md_table(["pps", "rules", "config", "position", "ns 64 B", "ns IMIX", "IMIX - 64 B %", "fwd % 64 B",
+                            "fwd % IMIX", "CPU % 64 B", "CPU % IMIX"],
+                  [[f"{a['pps']:,}", a["rules"], a["config"].upper(), a["position"], fmt(a["mean"]), fmt(b["mean"]),
+                    fmt(100 * (b["mean"] - a["mean"]) / a["mean"]) if a["mean"] and b["mean"] else "-",
+                    fmt(a["fwd_pct"], 2), fmt(b["fwd_pct"], 2), fmt(a["cpu_busy_pct"], 2), fmt(b["cpu_busy_pct"], 2)]
+                   for a, b in pairs]))
+    for f in sorted(glob.glob(os.path.join(ROOT, "bench", "testbed", "prog_info_*.csv")))[-1:]:
+        P = list(csv.DictReader(open(f)))
+        md.append(f"\n## Program size and load time ({os.path.basename(f)})\n\n"
+                  "jited = machine code the CPU runs (L1 instruction cache: 32 KiB per core). Load = load + "
+                  "verify of the whole object (all its programs), not attached. B1 = sum of its 3 programs.\n\n")
+        rows_p = []
+        for n in sorted({int(p["rules"]) for p in P}):
+            for c in ("b0", "b1", "b2"):
+                g = [p for p in P if int(p["rules"]) == n and p["config"] == c]
+                if g:
+                    big = max(g, key=lambda p: int(p["jited_bytes"] or 0))
+                    rows_p.append([n, c.upper(), len(g), sum(int(p["insns"]) for p in g),
+                                   f"{sum(int(p['jited_bytes'] or 0) for p in g) / 1024:.1f}",
+                                   f"{big['program']} {int(big['jited_bytes'] or 0) / 1024:.1f}",
+                                   f"{g[0]['load_ms_mean']} ± {g[0]['load_ms_sd']}"])
+        md.append(md_table(["rules", "config", "programs", "instructions", "jited KiB (all)", "largest program KiB",
+                            "load ms (mean ± sd)"], rows_p))
     bad = sum(s["wrong"] for s in summ); tc = sum(s["tcfail"] for s in summ)
     md.append(f"\n{len(rows)} runs, {tc} tail-call failures, {bad} runs with an unexpected verdict.\n")
     open(os.path.join(OUT, "tables.md"), "w").write("".join(md))

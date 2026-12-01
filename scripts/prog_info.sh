@@ -9,7 +9,7 @@
 # touched), <reps> times, and unloaded again. Per program it records:
 #   insns          BPF instructions after loading (xlated bytes / 8)
 #   jited_bytes    machine code the CPU runs (compare: L1 instruction cache = 32 KiB per core)
-#   verified_insns instructions the verifier had to walk (its work, limit 1 000 000)
+#   verified_insns instructions the verifier had to walk (empty if bpftool does not report it)
 #   load_ms        wall time of the whole load of that object (all its programs), mean and sd
 # B1 = three programs (one per chain); B2 = one program. A change to one rule means reloading
 # the program that holds it: in B1 one chain, in B2 the whole program.
@@ -22,7 +22,8 @@ REPS=${1:-5}
 SIZES=${2:-"10 100 1000"}; SIZES=${SIZES//,/ }
 BPFTOOL=/usr/sbin/bpftool
 PIN=/sys/fs/bpf/prog_info_tmp
-OUT=${HOME:-/home/ubuntu}/srinika/results/prog_info_$(date +%Y%m%d_%H%M%S).csv
+HOME_DIR=$(getent passwd "${SUDO_USER:-$(id -un)}" | cut -d: -f6)     # the caller's home, not root's
+OUT=$HOME_DIR/srinika/results/prog_info_$(date +%Y%m%d_%H%M%S).csv
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 cleanup() { rm -rf "$PIN"; }
 trap cleanup EXIT
@@ -54,4 +55,5 @@ print(",".join(str(v) for v in (os.environ["C"], os.environ["N"], p.get("name"),
         rm -rf "$PIN"
     done
 done
+[ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER": "$OUT"
 echo "-> $OUT"

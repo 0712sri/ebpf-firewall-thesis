@@ -1,0 +1,2882 @@
+[sweep] 160 runs: 10 reps x 16 pairs, 100 rules, 30000 pps, 300000 pkts -> /home/ubuntu/srinika/results/all_20261201_155309_nft/sweep_20261201_162841_n100.csv
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204697+d9795222) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.0 mhz_all=cpu0:1693/cpu1:1781/cpu2:1684/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_162854,1,b1,100,worst,9900,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300041,161716273,538.98,3.54,1.98,cpu3:300000,3,1681,56.0,cpu0:1693/cpu1:1781/cpu2:1684/cpu3:1681,336575080,300014,1121.86
+RESULT=OK
+SUCCESS
+[1/160] rep 1  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204050+d9795869) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=63.7 mhz_all=cpu0:1701/cpu1:1684/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_162908,1,a,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,0,0,0,300000,0,0,,2.89,1.72,-,3,1690,63.7,cpu0:1701/cpu1:1684/cpu2:1684/cpu3:1690,1257176582,300000,4190.59
+RESULT=OK
+SUCCESS
+[2/160] rep 1  a miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203982+d9795937) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.2 mhz_all=cpu0:1707/cpu1:1689/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_162921,1,a,100,best,80,accept,30000,64,300000,0,9999920,299995,0,0,0,299995,0,0,0,,4.16,2.17,-,3,1690,59.2,cpu0:1707/cpu1:1689/cpu2:1683/cpu3:1690,294152541,300011,980.47
+RESULT=OK
+SUCCESS
+[3/160] rep 1  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204017+d9795902) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.3 mhz_all=cpu0:1712/cpu1:1691/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_162934,1,b0,100,miss,9999,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300041,25481290,84.93,3.57,2.01,cpu3:300000,3,1690,57.3,cpu0:1712/cpu1:1691/cpu2:1683/cpu3:1690,340233605,300013,1134.06
+RESULT=OK
+SUCCESS
+[4/160] rep 1  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999843(c204816+d9795027) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1685 deep_idle_pct=57.1 mhz_all=cpu0:1710/cpu1:1690/cpu2:1685/cpu3:1685
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_162947,1,b0,100,best,80,accept,30000,64,300000,0,9999843,299985,299985,0,0,0,0,300021,25908882,86.36,3.43,1.98,cpu3:299985,3,1685,57.1,cpu0:1710/cpu1:1690/cpu2:1685/cpu3:1685,338090465,299998,1126.98
+RESULT=OK
+SUCCESS
+[5/160] rep 1  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205641+d9794278) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1748 deep_idle_pct=56.1 mhz_all=cpu0:1717/cpu1:1682/cpu2:1682/cpu3:1748
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163001,1,b1,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300040,78561484,261.84,4.06,2.38,cpu3:300000,3,1748,56.1,cpu0:1717/cpu1:1682/cpu2:1682/cpu3:1748,339163225,300014,1130.49
+RESULT=OK
+SUCCESS
+[6/160] rep 1  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204460+d9795460) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.0 mhz_all=cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163014,1,b2,100,middle,5500,accept,30000,64,300000,0,9999921,299981,299981,0,0,0,0,300026,77498257,258.31,3.43,2.00,cpu3:299981,3,1689,57.0,cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1689,328489897,299994,1094.99
+RESULT=OK
+SUCCESS
+[7/160] rep 1  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205400+d9794519) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=83.2 mhz_all=cpu0:1708/cpu1:1685/cpu2:1741/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163028,1,b1,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,300000,0,0,0,300035,153791055,512.58,2.91,0.81,cpu3:300000,3,1689,83.2,cpu0:1708/cpu1:1685/cpu2:1741/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[8/160] rep 1  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204522+d9795396) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1695 deep_idle_pct=83.1 mhz_all=cpu0:1707/cpu1:1969/cpu2:1719/cpu3:1695
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163041,1,b2,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,299973,0,0,0,300006,105097976,350.32,2.54,0.96,cpu3:299973,3,1695,83.1,cpu0:1707/cpu1:1969/cpu2:1719/cpu3:1695,0,0,
+RESULT=OK
+SUCCESS
+[9/160] rep 1  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999841(c204662+d9795179) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=55.2 mhz_all=cpu0:1691/cpu1:1683/cpu2:1687/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163054,1,a,100,middle,5500,accept,30000,64,300000,0,9999841,300000,0,0,0,300000,0,0,0,,3.42,2.14,-,3,1689,55.2,cpu0:1691/cpu1:1683/cpu2:1687/cpu3:1689,793855105,300016,2646.04
+RESULT=OK
+SUCCESS
+[10/160] rep 1  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205098+d9794820) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.9 mhz_all=cpu0:1692/cpu1:1684/cpu2:1683/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163107,1,b2,100,best,80,accept,30000,64,300000,0,9999919,299830,299830,0,0,0,0,299867,36497764,121.71,3.47,2.05,cpu3:299830,3,1681,56.9,cpu0:1692/cpu1:1684/cpu2:1683/cpu3:1681,331971921,299843,1107.15
+RESULT=OK
+SUCCESS
+[11/160] rep 1  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205688+d9794231) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=56.7 mhz_all=cpu0:1692/cpu1:1685/cpu2:1686/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163121,1,b0,100,middle,5500,accept,30000,64,300000,0,9999920,299965,299965,0,0,0,0,300002,26198845,87.33,4.03,2.45,cpu3:299965,3,1689,56.7,cpu0:1692/cpu1:1685/cpu2:1686/cpu3:1689,342311886,299978,1141.12
+RESULT=OK
+SUCCESS
+[12/160] rep 1  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205705+d9794213) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1711/cpu1:1722/cpu2:1682/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163134,1,b0,100,worst,9900,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300041,26370804,87.89,4.09,1.94,cpu3:300000,3,1690,57.4,cpu0:1711/cpu1:1722/cpu2:1682/cpu3:1690,341519247,300013,1138.35
+RESULT=OK
+SUCCESS
+[13/160] rep 1  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c207527+d9792393) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=56.4 mhz_all=cpu0:1692/cpu1:1810/cpu2:1687/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163147,1,b2,100,worst,9900,accept,30000,64,300000,0,9999921,299983,299983,0,0,0,0,300014,114757450,382.51,3.41,2.01,cpu3:299983,3,1686,56.4,cpu0:1692/cpu1:1810/cpu2:1687/cpu3:1686,336033266,299997,1120.12
+RESULT=OK
+SUCCESS
+[14/160] rep 1  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999841(c205457+d9794384) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=50.8 mhz_all=cpu0:1708/cpu1:1684/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163200,1,a,100,worst,9900,accept,30000,64,300000,0,9999841,300000,0,0,0,300000,0,0,0,,3.98,2.62,-,3,1690,50.8,cpu0:1708/cpu1:1684/cpu2:1684/cpu3:1690,1207328468,300013,4024.25
+RESULT=OK
+SUCCESS
+[15/160] rep 1  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204618+d9795301) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1727/cpu1:1705/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163214,1,b1,100,best,80,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300044,43594026,145.29,3.51,2.00,cpu3:300000,3,1690,57.4,cpu0:1727/cpu1:1705/cpu2:1683/cpu3:1690,336588263,300013,1121.91
+RESULT=OK
+SUCCESS
+[16/160] rep 1  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999879(c207033+d9792846) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.0 mhz_all=cpu0:1713/cpu1:1686/cpu2:1685/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163227,2,b2,100,middle,5500,accept,30000,64,300000,0,9999879,300000,300000,0,0,0,0,300036,77326495,257.72,3.56,2.04,cpu3:300000,3,1689,57.0,cpu0:1713/cpu1:1686/cpu2:1685/cpu3:1689,326841394,300013,1089.42
+RESULT=OK
+SUCCESS
+[17/160] rep 2  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204933+d9794987) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=63.1 mhz_all=cpu0:1691/cpu1:1688/cpu2:1683/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163241,2,a,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,0,0,0,300000,0,0,,4.00,1.91,-,3,1681,63.1,cpu0:1691/cpu1:1688/cpu2:1683/cpu3:1681,1260595746,300000,4201.99
+RESULT=OK
+SUCCESS
+[18/160] rep 2  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203602+d9796318) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.3 mhz_all=cpu0:1692/cpu1:1690/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163254,2,b0,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300041,25821998,86.06,3.45,1.93,cpu3:300000,3,1690,57.3,cpu0:1692/cpu1:1690/cpu2:1683/cpu3:1690,337964874,300016,1126.49
+RESULT=OK
+SUCCESS
+[19/160] rep 2  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999918(c204431+d9795487) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.0 mhz_all=cpu0:1693/cpu1:1689/cpu2:1683/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163307,2,b1,100,worst,9900,accept,30000,64,300000,0,9999918,300000,300000,0,0,0,0,300034,157583032,525.22,3.49,1.91,cpu3:300000,3,1691,56.0,cpu0:1693/cpu1:1689/cpu2:1683/cpu3:1691,336815819,300013,1122.67
+RESULT=OK
+SUCCESS
+[20/160] rep 2  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204346+d9795573) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=54.9 mhz_all=cpu0:1715/cpu1:1783/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163320,2,a,100,middle,5500,accept,30000,64,300000,0,9999919,299420,0,0,0,299420,0,0,0,,4.03,2.64,-,3,1690,54.9,cpu0:1715/cpu1:1783/cpu2:1684/cpu3:1690,785985759,299433,2624.91
+RESULT=OK
+SUCCESS
+[21/160] rep 2  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c205296+d9794625) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=83.7 mhz_all=cpu0:1689/cpu1:1685/cpu2:1686/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163334,2,b2,100,miss,9999,drop,30000,64,300000,0,9999921,0,0,300000,0,0,0,300035,104597894,348.62,2.19,0.79,cpu3:300000,3,1681,83.7,cpu0:1689/cpu1:1685/cpu2:1686/cpu3:1681,0,0,
+RESULT=OK
+SUCCESS
+[22/160] rep 2  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203546+d9796373) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=82.8 mhz_all=cpu0:1692/cpu1:1780/cpu2:1684/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163347,2,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,300000,0,0,0,300034,155022989,516.68,2.92,0.81,cpu3:300000,3,1689,82.8,cpu0:1692/cpu1:1780/cpu2:1684/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[23/160] rep 2  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204013+d9795907) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.6 mhz_all=cpu0:1692/cpu1:1789/cpu2:1683/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163401,2,b2,100,best,80,accept,30000,64,300000,0,9999921,299968,299968,0,0,0,0,300002,37189656,123.96,3.46,1.90,cpu3:299968,3,1691,57.6,cpu0:1692/cpu1:1789/cpu2:1683/cpu3:1691,332303310,299984,1107.74
+RESULT=OK
+SUCCESS
+[24/160] rep 2  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c203969+d9795951) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163414,2,b1,100,middle,5500,accept,30000,64,300000,0,9999921,299946,299946,0,0,0,0,299980,78350754,261.19,3.49,2.00,cpu3:299946,3,1690,56.8,cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690,334404961,299959,1114.84
+RESULT=OK
+SUCCESS
+[25/160] rep 2  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999929(c204781+d9795147) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.7 mhz_all=cpu0:1692/cpu1:1683/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163427,2,b0,100,miss,9999,accept,30000,64,300000,0,9999929,300000,300000,0,0,0,0,300041,25674641,85.57,3.92,2.29,cpu3:300000,3,1690,56.7,cpu0:1692/cpu1:1683/cpu2:1684/cpu3:1690,336243171,300013,1120.76
+RESULT=OK
+SUCCESS
+[26/160] rep 2  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c202148+d9797771) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=57.1 mhz_all=cpu0:1712/cpu1:1684/cpu2:1683/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163441,2,b0,100,best,80,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300036,26828653,89.42,3.34,1.86,cpu3:300000,3,1681,57.1,cpu0:1712/cpu1:1684/cpu2:1683/cpu3:1681,339580725,300013,1131.89
+RESULT=OK
+SUCCESS
+[27/160] rep 2  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204378+d9795542) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.2 mhz_all=cpu0:1692/cpu1:1688/cpu2:1789/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163454,2,b1,100,best,80,accept,30000,64,300000,0,9999920,299998,299998,0,0,0,0,300033,46262984,154.19,4.14,1.85,cpu3:299998,3,1690,57.2,cpu0:1692/cpu1:1688/cpu2:1789/cpu3:1690,337094269,300012,1123.60
+RESULT=OK
+SUCCESS
+[28/160] rep 2  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204071+d9795849) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=50.8 mhz_all=cpu0:1706/cpu1:1683/cpu2:1779/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163507,2,a,100,worst,9900,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,4.16,2.73,-,3,1689,50.8,cpu0:1706/cpu1:1683/cpu2:1779/cpu3:1689,1211787020,300013,4039.12
+RESULT=OK
+SUCCESS
+[29/160] rep 2  a worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999842(c207278+d9792563) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.9 mhz_all=cpu0:1695/cpu1:1779/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163521,2,a,100,best,80,accept,30000,64,300000,0,9999842,299959,0,0,0,299959,0,0,0,,3.18,1.96,-,3,1690,59.9,cpu0:1695/cpu1:1779/cpu2:1684/cpu3:1690,292493329,299972,975.07
+RESULT=OK
+SUCCESS
+[30/160] rep 2  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999842(c205822+d9794019) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.7 mhz_all=cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163534,2,b2,100,worst,9900,accept,30000,64,300000,0,9999842,300000,300000,0,0,0,0,300033,115564474,385.17,3.51,2.04,cpu3:300000,3,1690,56.7,cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690,333073029,300014,1110.19
+RESULT=OK
+SUCCESS
+[31/160] rep 2  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206659+d9793261) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1713/cpu1:1778/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163547,2,b0,100,worst,9900,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300036,25688646,85.62,4.03,2.38,cpu3:300000,3,1690,56.8,cpu0:1713/cpu1:1778/cpu2:1684/cpu3:1690,335919084,300013,1119.68
+RESULT=OK
+SUCCESS
+[32/160] rep 2  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203618+d9796301) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=57.6 mhz_all=cpu0:1687/cpu1:1689/cpu2:1686/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163601,3,b0,100,miss,9999,accept,30000,64,300000,0,9999919,299978,299984,0,0,0,0,300023,27713007,92.37,4.11,1.94,cpu3:299984,3,1686,57.6,cpu0:1687/cpu1:1689/cpu2:1686/cpu3:1686,337997234,299991,1126.69
+RESULT=OK
+SUCCESS
+[33/160] rep 3  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204599+d9795321) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=55.1 mhz_all=cpu0:1687/cpu1:1689/cpu2:1684/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163614,3,a,100,middle,5500,accept,30000,64,300000,0,9999920,299396,0,0,0,299396,0,0,0,,3.33,2.14,-,3,1686,55.1,cpu0:1687/cpu1:1689/cpu2:1684/cpu3:1686,788287403,299410,2632.80
+RESULT=OK
+SUCCESS
+[34/160] rep 3  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203363+d9796556) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.6 mhz_all=cpu0:1691/cpu1:1692/cpu2:1689/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163627,3,b2,100,best,80,accept,30000,64,300000,0,9999919,299984,299984,0,0,0,0,300027,36346315,121.14,4.05,2.43,cpu3:299984,3,1691,56.6,cpu0:1691/cpu1:1692/cpu2:1689/cpu3:1691,331356645,299997,1104.53
+RESULT=OK
+SUCCESS
+[35/160] rep 3  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206175+d9793746) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.3 mhz_all=cpu0:1717/cpu1:1684/cpu2:1683/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163640,3,b2,100,middle,5500,accept,30000,64,300000,0,9999921,299130,299130,0,0,0,0,299164,75361819,251.91,3.45,2.00,cpu3:299130,3,1689,57.3,cpu0:1717/cpu1:1684/cpu2:1683/cpu3:1689,332333689,299143,1110.95
+RESULT=OK
+SUCCESS
+[36/160] rep 3  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205778+d9794141) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1723/cpu1:1687/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163653,3,b0,100,best,80,accept,30000,64,300000,0,9999919,299981,299981,0,0,0,0,300017,26008358,86.69,3.47,2.00,cpu3:299981,3,1690,57.4,cpu0:1723/cpu1:1687/cpu2:1779/cpu3:1690,335281982,299994,1117.63
+RESULT=OK
+SUCCESS
+[37/160] rep 3  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204220+d9795700) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=55.8 mhz_all=cpu0:1713/cpu1:1690/cpu2:1685/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163707,3,b1,100,worst,9900,accept,30000,64,300000,0,9999920,299904,299904,0,0,0,0,299939,159221642,530.85,4.76,2.42,cpu3:299904,3,1690,55.8,cpu0:1713/cpu1:1690/cpu2:1685/cpu3:1690,336363923,299918,1121.52
+RESULT=OK
+SUCCESS
+[38/160] rep 3  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205810+d9794109) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.5 mhz_all=cpu0:1712/cpu1:1779/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163720,3,b0,100,middle,5500,accept,30000,64,300000,0,9999919,299913,299913,0,0,0,0,299949,26960625,89.88,3.40,2.00,cpu3:299913,3,1690,57.5,cpu0:1712/cpu1:1779/cpu2:1683/cpu3:1690,338059298,299926,1127.14
+RESULT=OK
+SUCCESS
+[39/160] rep 3  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204661+d9795260) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=83.9 mhz_all=cpu0:1713/cpu1:1689/cpu2:1687/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163733,3,b2,100,miss,9999,drop,30000,64,300000,0,9999921,0,0,300000,0,0,0,300045,104741685,349.09,2.21,0.83,cpu3:300000,3,1688,83.9,cpu0:1713/cpu1:1689/cpu2:1687/cpu3:1688,0,0,
+RESULT=OK
+SUCCESS
+[40/160] rep 3  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206484+d9793435) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=82.7 mhz_all=cpu0:1708/cpu1:1683/cpu2:1688/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163747,3,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,299247,0,0,0,299284,154387368,515.86,2.30,0.77,cpu3:299247,3,1689,82.7,cpu0:1708/cpu1:1683/cpu2:1688/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[41/160] rep 3  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204085+d9795835) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.7 mhz_all=cpu0:1693/cpu1:1683/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163800,3,a,100,best,80,accept,30000,64,300000,0,9999921,300000,0,0,0,300000,0,0,0,,3.01,1.87,-,3,1690,59.7,cpu0:1693/cpu1:1683/cpu2:1779/cpu3:1690,295837046,300016,986.07
+RESULT=OK
+SUCCESS
+[42/160] rep 3  a best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204116+d9795803) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=63.6 mhz_all=cpu0:1713/cpu1:1684/cpu2:1689/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163813,3,a,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,0,0,0,299980,0,0,,3.37,1.54,-,3,1691,63.6,cpu0:1713/cpu1:1684/cpu2:1689/cpu3:1691,1250856126,299980,4169.80
+RESULT=OK
+SUCCESS
+[43/160] rep 3  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c206047+d9793872) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.1 mhz_all=cpu0:1719/cpu1:1891/cpu2:1682/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163827,3,b1,100,middle,5500,accept,30000,64,300000,0,9999919,299962,299962,0,0,0,0,299997,94242424,314.14,3.98,2.34,cpu3:299962,3,1681,56.1,cpu0:1719/cpu1:1891/cpu2:1682/cpu3:1681,341724540,299978,1139.17
+RESULT=OK
+SUCCESS
+[44/160] rep 3  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999918(c204831+d9795087) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=51.2 mhz_all=cpu0:1707/cpu1:1688/cpu2:1683/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163840,3,a,100,worst,9900,accept,30000,64,300000,0,9999918,299996,0,0,0,299996,0,0,0,,3.48,2.21,-,3,1691,51.2,cpu0:1707/cpu1:1688/cpu2:1683/cpu3:1691,1201438845,300009,4004.68
+RESULT=OK
+SUCCESS
+[45/160] rep 3  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204372+d9795547) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.3 mhz_all=cpu0:1717/cpu1:1688/cpu2:1687/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163853,3,b2,100,worst,9900,accept,30000,64,300000,0,9999920,299984,299984,0,0,0,0,300025,113206247,377.32,3.92,2.30,cpu3:299984,3,1681,56.3,cpu0:1717/cpu1:1688/cpu2:1687/cpu3:1681,334059498,299997,1113.54
+RESULT=OK
+SUCCESS
+[46/160] rep 3  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999876(c206334+d9793541) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1718/cpu1:1683/cpu2:1693/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163906,3,b0,100,worst,9900,accept,30000,64,300000,0,9999876,299941,299941,0,0,0,0,299974,25724156,85.75,3.43,2.00,cpu3:299941,3,1690,57.4,cpu0:1718/cpu1:1683/cpu2:1693/cpu3:1690,339001586,299954,1130.18
+RESULT=OK
+SUCCESS
+[47/160] rep 3  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205182+d9794736) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=57.2 mhz_all=cpu0:1691/cpu1:1742/cpu2:1777/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163920,3,b1,100,best,80,accept,30000,64,300000,0,9999919,299957,299957,0,0,0,0,299991,44348452,147.83,4.12,1.89,cpu3:299957,3,1686,57.2,cpu0:1691/cpu1:1742/cpu2:1777/cpu3:1686,340377387,299970,1134.70
+RESULT=OK
+SUCCESS
+[48/160] rep 3  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999842(c203413+d9796428) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=59.3 mhz_all=cpu0:1693/cpu1:2052/cpu2:1873/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163933,4,a,100,best,80,accept,30000,64,300000,0,9999842,300000,0,0,0,300000,0,0,0,,3.61,2.23,-,3,1691,59.3,cpu0:1693/cpu1:2052/cpu2:1873/cpu3:1691,294587023,300014,981.91
+RESULT=OK
+SUCCESS
+[49/160] rep 4  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206480+d9793439) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1691/cpu1:1684/cpu2:1689/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_163947,4,b2,100,best,80,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300038,36742436,122.46,3.38,1.86,cpu3:300000,3,1690,57.1,cpu0:1691/cpu1:1684/cpu2:1689/cpu3:1690,336410211,300013,1121.32
+RESULT=OK
+SUCCESS
+[50/160] rep 4  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205539+d9794380) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.2 mhz_all=cpu0:1712/cpu1:1686/cpu2:1689/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164000,4,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,300000,0,0,0,300043,159108388,530.29,2.26,0.74,cpu3:300000,3,1690,83.2,cpu0:1712/cpu1:1686/cpu2:1689/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[51/160] rep 4  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204411+d9795508) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1712/cpu1:1690/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164013,4,b0,100,miss,9999,accept,30000,64,300000,0,9999920,299895,299895,0,0,0,0,299929,26104022,87.03,4.11,2.51,cpu3:299895,3,1690,56.8,cpu0:1712/cpu1:1690/cpu2:1684/cpu3:1690,338833186,299911,1129.78
+RESULT=OK
+SUCCESS
+[52/160] rep 4  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203698+d9796222) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=55.3 mhz_all=cpu0:1689/cpu1:1993/cpu2:1686/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164027,4,a,100,middle,5500,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,3.85,1.97,-,3,1686,55.3,cpu0:1689/cpu1:1993/cpu2:1686/cpu3:1686,795312251,300013,2650.93
+RESULT=OK
+SUCCESS
+[53/160] rep 4  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999927(c204561+d9795366) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.3 mhz_all=cpu0:1693/cpu1:1683/cpu2:1683/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164040,4,b1,100,best,80,accept,30000,64,300000,0,9999927,300000,300000,0,0,0,0,300044,41492330,138.29,3.56,2.00,cpu3:300000,3,1691,57.3,cpu0:1693/cpu1:1683/cpu2:1683/cpu3:1691,333850876,300013,1112.79
+RESULT=OK
+SUCCESS
+[54/160] rep 4  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204852+d9795067) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.5 mhz_all=cpu0:1692/cpu1:1874/cpu2:1874/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164053,4,b2,100,middle,5500,accept,30000,64,300000,0,9999920,299418,299418,0,0,0,0,299453,75489861,252.09,4.22,2.60,cpu3:299418,3,1690,56.5,cpu0:1692/cpu1:1874/cpu2:1874/cpu3:1690,326596103,299432,1090.72
+RESULT=OK
+SUCCESS
+[55/160] rep 4  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999926(c205294+d9794631) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.7 mhz_all=cpu0:1697/cpu1:1900/cpu2:1780/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164107,4,b1,100,middle,5500,accept,30000,64,300000,0,9999926,299982,299982,0,0,0,0,300017,86261739,287.52,3.62,2.06,cpu3:299982,3,1690,56.7,cpu0:1697/cpu1:1900/cpu2:1780/cpu3:1690,336178117,299995,1120.61
+RESULT=OK
+SUCCESS
+[56/160] rep 4  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204286+d9795633) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=51.5 mhz_all=cpu0:1708/cpu1:1684/cpu2:1690/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164120,4,a,100,worst,9900,accept,30000,64,300000,0,9999919,299980,0,0,0,299980,0,0,0,,3.54,2.30,-,3,1690,51.5,cpu0:1708/cpu1:1684/cpu2:1690/cpu3:1690,1201161092,299993,4003.96
+RESULT=OK
+SUCCESS
+[57/160] rep 4  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204310+d9795609) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=55.9 mhz_all=cpu0:1692/cpu1:1683/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164134,4,b1,100,worst,9900,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300035,158228022,527.37,4.61,2.23,cpu3:300000,3,1690,55.9,cpu0:1692/cpu1:1683/cpu2:1779/cpu3:1690,337256215,300014,1124.13
+RESULT=OK
+SUCCESS
+[58/160] rep 4  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204019+d9795901) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.6 mhz_all=cpu0:1692/cpu1:1692/cpu2:1686/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164147,4,b0,100,middle,5500,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300037,26458458,88.18,3.40,1.95,cpu3:300000,3,1690,57.6,cpu0:1692/cpu1:1692/cpu2:1686/cpu3:1690,339373047,300013,1131.19
+RESULT=OK
+SUCCESS
+[59/160] rep 4  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c203805+d9796116) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.5 mhz_all=cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164200,4,b0,100,worst,9900,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300037,27673268,92.23,3.36,1.91,cpu3:300000,3,1690,57.5,cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1690,339079173,300013,1130.21
+RESULT=OK
+SUCCESS
+[60/160] rep 4  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205034+d9794885) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.7 mhz_all=cpu0:1692/cpu1:2159/cpu2:1967/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164213,4,b0,100,best,80,accept,30000,64,300000,0,9999919,299979,299979,0,0,0,0,300016,27360530,91.20,4.05,2.36,cpu3:299979,3,1691,56.7,cpu0:1692/cpu1:2159/cpu2:1967/cpu3:1691,337362110,299993,1124.57
+RESULT=OK
+SUCCESS
+[61/160] rep 4  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204518+d9795402) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=63.5 mhz_all=cpu0:1691/cpu1:1683/cpu2:1685/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164226,4,a,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,0,0,0,300000,0,0,,2.80,1.58,-,3,1681,63.5,cpu0:1691/cpu1:1683/cpu2:1685/cpu3:1681,1260570767,300000,4201.90
+RESULT=OK
+SUCCESS
+[62/160] rep 4  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999880(c204461+d9795419) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1685 deep_idle_pct=83.8 mhz_all=cpu0:1717/cpu1:1683/cpu2:1695/cpu3:1685
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164240,4,b2,100,miss,9999,drop,30000,64,300000,0,9999880,0,0,300000,0,0,0,300039,103569320,345.19,2.75,0.73,cpu3:300000,3,1685,83.8,cpu0:1717/cpu1:1683/cpu2:1695/cpu3:1685,0,0,
+RESULT=OK
+SUCCESS
+[63/160] rep 4  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204167+d9795753) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1682 deep_idle_pct=56.1 mhz_all=cpu0:1717/cpu1:1685/cpu2:1685/cpu3:1682
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164253,4,b2,100,worst,9900,accept,30000,64,300000,0,9999921,299941,299941,0,0,0,0,299984,113605626,378.71,4.18,2.49,cpu3:299941,3,1682,56.1,cpu0:1717/cpu1:1685/cpu2:1685/cpu3:1682,330806832,299957,1102.85
+RESULT=OK
+SUCCESS
+[64/160] rep 4  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205858+d9794060) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.6 mhz_all=cpu0:1693/cpu1:1684/cpu2:1684/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164306,5,b0,100,miss,9999,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300029,26556668,88.51,3.38,1.88,cpu3:300000,3,1689,57.6,cpu0:1693/cpu1:1684/cpu2:1684/cpu3:1689,337530512,300013,1125.05
+RESULT=OK
+SUCCESS
+[65/160] rep 5  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204598+d9795321) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=55.2 mhz_all=cpu0:1692/cpu1:1689/cpu2:1684/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164319,5,a,100,middle,5500,accept,30000,64,300000,0,9999919,299966,0,0,0,299966,0,0,0,,3.19,2.01,-,3,1686,55.2,cpu0:1692/cpu1:1689/cpu2:1684/cpu3:1686,790779591,299979,2636.12
+RESULT=OK
+SUCCESS
+[66/160] rep 5  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204972+d9794946) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1778/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164333,5,b1,100,best,80,accept,30000,64,300000,0,9999919,299952,299952,0,0,0,0,299991,42565628,141.89,3.98,2.31,cpu3:299952,3,1690,56.8,cpu0:1692/cpu1:1778/cpu2:1684/cpu3:1690,337825118,299965,1126.22
+RESULT=OK
+SUCCESS
+[67/160] rep 5  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205092+d9794826) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.4 mhz_all=cpu0:1712/cpu1:1778/cpu2:1689/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164347,5,b1,100,worst,9900,accept,30000,64,300000,0,9999919,299977,299977,0,0,0,0,300012,157526651,525.07,4.09,1.97,cpu3:299977,3,1691,56.4,cpu0:1712/cpu1:1778/cpu2:1689/cpu3:1691,334844913,299991,1116.18
+RESULT=OK
+SUCCESS
+[68/160] rep 5  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204430+d9795488) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=50.8 mhz_all=cpu0:1693/cpu1:1693/cpu2:1683/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164400,5,a,100,worst,9900,accept,30000,64,300000,0,9999919,300000,0,0,0,300000,0,0,0,,3.84,2.48,-,3,1681,50.8,cpu0:1693/cpu1:1693/cpu2:1683/cpu3:1681,1208788351,300013,4029.12
+RESULT=OK
+SUCCESS
+[69/160] rep 5  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206437+d9793483) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1680 deep_idle_pct=57.1 mhz_all=cpu0:1692/cpu1:1693/cpu2:1688/cpu3:1680
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164413,5,b2,100,best,80,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300037,37894495,126.30,3.38,1.91,cpu3:300000,3,1680,57.1,cpu0:1692/cpu1:1693/cpu2:1688/cpu3:1680,335484334,300013,1118.23
+RESULT=OK
+SUCCESS
+[70/160] rep 5  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c205151+d9794769) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.5 mhz_all=cpu0:1727/cpu1:1739/cpu2:1686/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164426,5,b0,100,middle,5500,accept,30000,64,300000,0,9999921,299987,299987,0,0,0,0,300020,26551271,88.50,3.41,1.98,cpu3:299987,3,1689,57.5,cpu0:1727/cpu1:1739/cpu2:1686/cpu3:1689,335758743,300001,1119.19
+RESULT=OK
+SUCCESS
+[71/160] rep 5  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204697+d9795223) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.5 mhz_all=cpu0:1713/cpu1:1689/cpu2:1684/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164440,5,b2,100,worst,9900,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300038,111906821,372.98,3.88,2.25,cpu3:300000,3,1691,56.5,cpu0:1713/cpu1:1689/cpu2:1684/cpu3:1691,331573531,300013,1105.20
+RESULT=OK
+SUCCESS
+[72/160] rep 5  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204620+d9795300) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.2 mhz_all=cpu0:1718/cpu1:1832/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164453,5,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,299939,0,0,0,299973,157225345,524.13,2.81,0.68,cpu3:299939,3,1690,83.2,cpu0:1718/cpu1:1832/cpu2:1684/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[73/160] rep 5  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206084+d9793835) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=59.8 mhz_all=cpu0:1687/cpu1:1684/cpu2:1683/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164507,5,a,100,best,80,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,3.09,1.89,-,3,1686,59.8,cpu0:1687/cpu1:1684/cpu2:1683/cpu3:1686,286629440,300016,955.38
+RESULT=OK
+SUCCESS
+[74/160] rep 5  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999918(c206034+d9793884) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.8 mhz_all=cpu0:1709/cpu1:1683/cpu2:1683/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164520,5,b0,100,best,80,accept,30000,64,300000,0,9999918,299976,299976,0,0,0,0,300016,25877397,86.25,3.90,2.29,cpu3:299976,3,1681,56.8,cpu0:1709/cpu1:1683/cpu2:1683/cpu3:1681,346374473,299989,1154.62
+RESULT=OK
+SUCCESS
+[75/160] rep 5  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205752+d9794168) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.5 mhz_all=cpu0:1692/cpu1:1873/cpu2:1682/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164533,5,b0,100,worst,9900,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300032,26635859,88.78,3.44,1.86,cpu3:300000,3,1689,57.5,cpu0:1692/cpu1:1873/cpu2:1682/cpu3:1689,341284496,300013,1137.57
+RESULT=OK
+SUCCESS
+[76/160] rep 5  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204590+d9795329) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=63.5 mhz_all=cpu0:1713/cpu1:1684/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164546,5,a,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,0,0,0,300000,0,0,,2.87,1.70,-,3,1690,63.5,cpu0:1713/cpu1:1684/cpu2:1683/cpu3:1690,1257571122,300000,4191.90
+RESULT=OK
+SUCCESS
+[77/160] rep 5  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206290+d9793630) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1694 deep_idle_pct=56.2 mhz_all=cpu0:1702/cpu1:1686/cpu2:1687/cpu3:1694
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164600,5,b2,100,middle,5500,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300041,76067426,253.52,4.50,2.21,cpu3:300000,3,1694,56.2,cpu0:1702/cpu1:1686/cpu2:1687/cpu3:1694,330531941,300016,1101.71
+RESULT=OK
+SUCCESS
+[78/160] rep 5  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206994+d9792927) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=56.7 mhz_all=cpu0:1712/cpu1:1689/cpu2:1691/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164613,5,b1,100,middle,5500,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300037,78793630,262.61,3.51,1.97,cpu3:300000,3,1681,56.7,cpu0:1712/cpu1:1689/cpu2:1691/cpu3:1681,335170315,300013,1117.19
+RESULT=OK
+SUCCESS
+[79/160] rep 5  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c207536+d9792384) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=83.8 mhz_all=cpu0:1711/cpu1:1685/cpu2:1687/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164626,5,b2,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,299984,0,0,0,300018,103182735,343.92,2.19,0.83,cpu3:299984,3,1689,83.8,cpu0:1711/cpu1:1685/cpu2:1687/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[80/160] rep 5  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999949(c205015+d9794933) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.2 mhz_all=cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164640,6,b2,100,miss,9999,drop,30000,64,300000,0,9999949,0,0,300000,0,0,0,300037,104783267,349.23,2.53,0.92,cpu3:300000,3,1690,83.2,cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[81/160] rep 6  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204378+d9795542) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1685 deep_idle_pct=55.1 mhz_all=cpu0:1712/cpu1:1683/cpu2:1764/cpu3:1685
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164653,6,a,100,middle,5500,accept,30000,64,300000,0,9999921,299993,0,0,0,299993,0,0,0,,3.29,2.03,-,3,1685,55.1,cpu0:1712/cpu1:1683/cpu2:1764/cpu3:1685,788126207,300009,2627.01
+RESULT=OK
+SUCCESS
+[82/160] rep 6  a middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205896+d9794024) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=63.8 mhz_all=cpu0:1717/cpu1:1683/cpu2:1684/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164706,6,a,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,0,0,0,300000,0,0,,3.47,1.56,-,3,1689,63.8,cpu0:1717/cpu1:1683/cpu2:1684/cpu3:1689,1248771478,300000,4162.57
+RESULT=OK
+SUCCESS
+[83/160] rep 6  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204266+d9795653) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1717/cpu1:1698/cpu2:1682/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164719,6,b2,100,best,80,accept,30000,64,300000,0,9999920,299973,299973,0,0,0,0,300010,36192399,120.64,3.89,2.20,cpu3:299973,3,1690,56.8,cpu0:1717/cpu1:1698/cpu2:1682/cpu3:1690,332134864,299989,1107.16
+RESULT=OK
+SUCCESS
+[84/160] rep 6  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206212+d9793707) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=51.0 mhz_all=cpu0:1692/cpu1:1683/cpu2:1688/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164732,6,a,100,worst,9900,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,3.43,2.21,-,3,1690,51.0,cpu0:1692/cpu1:1683/cpu2:1688/cpu3:1690,1207180703,300013,4023.76
+RESULT=OK
+SUCCESS
+[85/160] rep 6  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203667+d9796253) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=83.0 mhz_all=cpu0:1693/cpu1:1684/cpu2:1689/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164746,6,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,300000,0,0,0,300035,159920504,533.01,2.14,0.68,cpu3:300000,3,1689,83.0,cpu0:1693/cpu1:1684/cpu2:1689/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[86/160] rep 6  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999865(c204017+d9795847) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.7 mhz_all=cpu0:1692/cpu1:1683/cpu2:1685/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164759,6,b0,100,best,80,accept,30000,64,300000,0,9999865,300000,300000,0,0,0,0,300041,26340767,87.79,3.87,2.27,cpu3:300000,3,1690,56.7,cpu0:1692/cpu1:1683/cpu2:1685/cpu3:1690,341933459,300016,1139.72
+RESULT=OK
+SUCCESS
+[87/160] rep 6  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999842(c204886+d9794955) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1682 deep_idle_pct=55.9 mhz_all=cpu0:1691/cpu1:1684/cpu2:1691/cpu3:1682
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164813,6,b1,100,worst,9900,accept,30000,64,300000,0,9999842,300000,300000,0,0,0,0,300044,156387098,521.21,4.26,2.01,cpu3:300000,3,1682,55.9,cpu0:1691/cpu1:1684/cpu2:1691/cpu3:1682,341265144,300013,1137.50
+RESULT=OK
+SUCCESS
+[88/160] rep 6  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999939(c206608+d9793331) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.3 mhz_all=cpu0:1712/cpu1:1683/cpu2:1683/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164826,6,b0,100,middle,5500,accept,30000,64,300000,0,9999939,299986,299986,0,0,0,0,300021,28416103,94.71,3.45,1.98,cpu3:299986,3,1689,57.3,cpu0:1712/cpu1:1683/cpu2:1683/cpu3:1689,340105295,300000,1133.68
+RESULT=OK
+SUCCESS
+[89/160] rep 6  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204883+d9795035) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=56.4 mhz_all=cpu0:1708/cpu1:1873/cpu2:1684/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164840,6,b2,100,middle,5500,accept,30000,64,300000,0,9999919,299963,299963,0,0,0,0,299994,73981073,246.61,4.12,2.42,cpu3:299963,3,1689,56.4,cpu0:1708/cpu1:1873/cpu2:1684/cpu3:1689,335520582,299976,1118.49
+RESULT=OK
+SUCCESS
+[90/160] rep 6  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204784+d9795136) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1683 deep_idle_pct=57.1 mhz_all=cpu0:1717/cpu1:1683/cpu2:1684/cpu3:1683
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164853,6,b0,100,worst,9900,accept,30000,64,300000,0,9999921,299963,299963,0,0,0,0,299998,25679011,85.60,3.45,1.95,cpu3:299963,3,1683,57.1,cpu0:1717/cpu1:1683/cpu2:1684/cpu3:1683,340364908,299976,1134.64
+RESULT=OK
+SUCCESS
+[91/160] rep 6  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999842(c204673+d9795168) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=56.5 mhz_all=cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164906,6,b1,100,middle,5500,accept,30000,64,300000,0,9999842,300000,300000,0,0,0,0,300034,77362994,257.85,4.00,2.31,cpu3:300000,3,1689,56.5,cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1689,341084081,300013,1136.90
+RESULT=OK
+SUCCESS
+[92/160] rep 6  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c203714+d9796206) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=57.2 mhz_all=cpu0:1692/cpu1:1685/cpu2:1788/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164920,6,b1,100,best,80,accept,30000,64,300000,0,9999921,299977,299977,0,0,0,0,300020,45796317,152.64,4.19,2.01,cpu3:299977,3,1681,57.2,cpu0:1692/cpu1:1685/cpu2:1788/cpu3:1681,342989675,299991,1143.33
+RESULT=OK
+SUCCESS
+[93/160] rep 6  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203446+d9796474) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.7 mhz_all=cpu0:1693/cpu1:1683/cpu2:1685/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164933,6,b2,100,worst,9900,accept,30000,64,300000,0,9999920,299986,299986,0,0,0,0,300026,113884719,379.58,3.41,1.96,cpu3:299986,3,1691,56.7,cpu0:1693/cpu1:1683/cpu2:1685/cpu3:1691,336258531,300000,1120.86
+RESULT=OK
+SUCCESS
+[94/160] rep 6  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999923(c203929+d9795994) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.1 mhz_all=cpu0:1692/cpu1:1876/cpu2:2160/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_164946,6,a,100,best,80,accept,30000,64,300000,0,9999923,300000,0,0,0,300000,0,0,0,,3.59,2.26,-,3,1690,59.1,cpu0:1692/cpu1:1876/cpu2:2160/cpu3:1690,291928657,300013,973.05
+RESULT=OK
+SUCCESS
+[95/160] rep 6  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204183+d9795738) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1685 deep_idle_pct=57.4 mhz_all=cpu0:1686/cpu1:1685/cpu2:1685/cpu3:1685
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165000,6,b0,100,miss,9999,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300043,25968004,86.55,3.42,1.95,cpu3:300000,3,1685,57.4,cpu0:1686/cpu1:1685/cpu2:1685/cpu3:1685,342297146,300013,1140.94
+RESULT=OK
+SUCCESS
+[96/160] rep 6  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204594+d9795325) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=51.5 mhz_all=cpu0:1692/cpu1:1687/cpu2:1782/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165013,7,a,100,worst,9900,accept,30000,64,300000,0,9999920,299901,0,0,0,299901,0,0,0,,3.58,2.34,-,3,1690,51.5,cpu0:1692/cpu1:1687/cpu2:1782/cpu3:1690,1207957383,299914,4027.68
+RESULT=OK
+SUCCESS
+[97/160] rep 7  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203998+d9795922) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.7 mhz_all=cpu0:1693/cpu1:1683/cpu2:1685/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165027,7,b1,100,best,80,accept,30000,64,300000,0,9999920,299908,299908,0,0,0,0,299950,42929905,143.12,4.62,2.29,cpu3:299908,3,1690,56.7,cpu0:1693/cpu1:1683/cpu2:1685/cpu3:1690,335868452,299921,1119.86
+RESULT=OK
+SUCCESS
+[98/160] rep 7  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204574+d9795346) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=59.4 mhz_all=cpu0:1717/cpu1:1682/cpu2:1683/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165040,7,a,100,best,80,accept,30000,64,300000,0,9999920,299957,0,0,0,299957,0,0,0,,3.05,1.87,-,3,1688,59.4,cpu0:1717/cpu1:1682/cpu2:1683/cpu3:1688,299243088,299971,997.57
+RESULT=OK
+SUCCESS
+[99/160] rep 7  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205636+d9794283) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.2 mhz_all=cpu0:1722/cpu1:1684/cpu2:1688/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165053,7,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,299968,0,0,0,300000,148303114,494.34,2.17,0.70,cpu3:299968,3,1690,83.2,cpu0:1722/cpu1:1684/cpu2:1688/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[100/160] rep 7  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205837+d9794083) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=57.1 mhz_all=cpu0:1707/cpu1:1683/cpu2:1683/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165106,7,b2,100,best,80,accept,30000,64,300000,0,9999920,299548,299548,0,0,0,0,299585,37350034,124.67,4.00,2.33,cpu3:299548,3,1689,57.1,cpu0:1707/cpu1:1683/cpu2:1683/cpu3:1689,333249108,299564,1112.45
+RESULT=OK
+SUCCESS
+[101/160] rep 7  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204068+d9795851) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=55.1 mhz_all=cpu0:1691/cpu1:1975/cpu2:1780/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165119,7,a,100,middle,5500,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,3.19,1.96,-,3,1681,55.1,cpu0:1691/cpu1:1975/cpu2:1780/cpu3:1681,785838596,300013,2619.35
+RESULT=OK
+SUCCESS
+[102/160] rep 7  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999918(c204653+d9795265) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.5 mhz_all=cpu0:1692/cpu1:2349/cpu2:2065/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165133,7,b1,100,middle,5500,accept,30000,64,300000,0,9999918,300000,300000,0,0,0,0,300039,90980704,303.23,4.24,2.03,cpu3:300000,3,1690,56.5,cpu0:1692/cpu1:2349/cpu2:2065/cpu3:1690,337879982,300013,1126.22
+RESULT=OK
+SUCCESS
+[103/160] rep 7  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c207056+d9792863) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:2158/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165146,7,b0,100,miss,9999,accept,30000,64,300000,0,9999919,299461,299461,0,0,0,0,299490,26084570,87.10,3.90,2.29,cpu3:299461,3,1690,56.8,cpu0:1692/cpu1:2158/cpu2:1683/cpu3:1690,341322794,299475,1139.74
+RESULT=OK
+SUCCESS
+[104/160] rep 7  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204769+d9795151) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=67.0 mhz_all=cpu0:1713/cpu1:1778/cpu2:1684/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165200,7,a,100,miss,9999,drop,30000,64,300000,0,9999921,0,0,0,0,0,300000,0,0,,2.69,1.50,-,3,1691,67.0,cpu0:1713/cpu1:1778/cpu2:1684/cpu3:1691,1197139059,300000,3990.46
+RESULT=OK
+SUCCESS
+[105/160] rep 7  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204999+d9794921) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1687/cpu2:1683/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165213,7,b2,100,worst,9900,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300041,114158651,380.48,3.39,1.96,cpu3:300000,3,1686,56.8,cpu0:1692/cpu1:1687/cpu2:1683/cpu3:1686,333277280,300016,1110.87
+RESULT=OK
+SUCCESS
+[106/160] rep 7  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204236+d9795683) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1683 deep_idle_pct=55.6 mhz_all=cpu0:1691/cpu1:1682/cpu2:1685/cpu3:1683
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165226,7,b1,100,worst,9900,accept,30000,64,300000,0,9999919,299989,299989,0,0,0,0,300029,157762902,525.83,4.12,2.52,cpu3:299989,3,1683,55.6,cpu0:1691/cpu1:1682/cpu2:1685/cpu3:1683,334830991,300002,1116.10
+RESULT=OK
+SUCCESS
+[107/160] rep 7  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205299+d9794620) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.9 mhz_all=cpu0:1702/cpu1:1973/cpu2:1973/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165240,7,b2,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,300000,0,0,0,300037,104997829,349.95,2.81,0.74,cpu3:300000,3,1690,83.9,cpu0:1702/cpu1:1973/cpu2:1973/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[108/160] rep 7  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205446+d9794473) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.9 mhz_all=cpu0:1718/cpu1:1778/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165253,7,b2,100,middle,5500,accept,30000,64,300000,0,9999919,299964,299964,0,0,0,0,300000,76005044,253.35,3.49,1.95,cpu3:299964,3,1690,56.9,cpu0:1718/cpu1:1778/cpu2:1683/cpu3:1690,331779326,299980,1106.00
+RESULT=OK
+SUCCESS
+[109/160] rep 7  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205973+d9793946) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.9 mhz_all=cpu0:1717/cpu1:1682/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165306,7,b0,100,best,80,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300032,26045661,86.81,3.98,2.31,cpu3:300000,3,1690,56.9,cpu0:1717/cpu1:1682/cpu2:1683/cpu3:1690,336842988,300013,1122.76
+RESULT=OK
+SUCCESS
+[110/160] rep 7  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205442+d9794478) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1705/cpu1:1781/cpu2:1778/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165319,7,b0,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300037,26403251,88.00,3.27,1.84,cpu3:300000,3,1690,57.1,cpu0:1705/cpu1:1781/cpu2:1778/cpu3:1690,339348887,300013,1131.11
+RESULT=OK
+SUCCESS
+[111/160] rep 7  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204419+d9795501) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1683 deep_idle_pct=57.4 mhz_all=cpu0:1712/cpu1:1686/cpu2:1684/cpu3:1683
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165333,7,b0,100,worst,9900,accept,30000,64,300000,0,9999920,299989,299989,0,0,0,0,300029,25457091,84.85,3.32,1.87,cpu3:299989,3,1683,57.4,cpu0:1712/cpu1:1686/cpu2:1684/cpu3:1683,338212518,300002,1127.37
+RESULT=OK
+SUCCESS
+[112/160] rep 7  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205581+d9794337) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1784/cpu2:1682/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165346,8,b2,100,best,80,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300029,36478547,121.58,4.69,2.38,cpu3:300000,3,1690,56.8,cpu0:1692/cpu1:1784/cpu2:1682/cpu3:1690,329440027,300013,1098.09
+RESULT=OK
+SUCCESS
+[113/160] rep 8  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999863(c204513+d9795350) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=63.7 mhz_all=cpu0:1692/cpu1:1778/cpu2:1688/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165359,8,a,100,miss,9999,drop,30000,64,300000,0,9999863,0,0,0,0,0,299976,0,0,,2.91,1.72,-,3,1690,63.7,cpu0:1692/cpu1:1778/cpu2:1688/cpu3:1690,1248323981,299976,4161.41
+RESULT=OK
+SUCCESS
+[114/160] rep 8  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999923(c204137+d9795785) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1783/cpu2:1780/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165413,8,b2,100,middle,5500,accept,30000,64,300000,0,9999923,300000,300000,0,0,0,0,300035,76889243,256.27,3.85,2.27,cpu3:300000,3,1690,56.8,cpu0:1692/cpu1:1783/cpu2:1780/cpu3:1690,332726063,300016,1109.03
+RESULT=OK
+SUCCESS
+[115/160] rep 8  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203272+d9796648) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.2 mhz_all=cpu0:1692/cpu1:1682/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165426,8,b0,100,middle,5500,accept,30000,64,300000,0,9999920,299996,299996,0,0,0,0,300030,26568772,88.55,3.38,1.91,cpu3:299996,3,1690,57.2,cpu0:1692/cpu1:1682/cpu2:1684/cpu3:1690,345173460,300009,1150.54
+RESULT=OK
+SUCCESS
+[116/160] rep 8  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c202466+d9797454) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.8 mhz_all=cpu0:1692/cpu1:1689/cpu2:1684/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165439,8,b1,100,middle,5500,accept,30000,64,300000,0,9999921,300000,300000,0,0,0,0,300047,94130147,313.72,3.47,2.00,cpu3:300000,3,1691,56.8,cpu0:1692/cpu1:1689/cpu2:1684/cpu3:1691,339517133,300013,1131.67
+RESULT=OK
+SUCCESS
+[117/160] rep 8  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203092+d9796828) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.4 mhz_all=cpu0:1692/cpu1:1684/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165453,8,b1,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,299949,0,0,0,299985,139711417,465.73,3.43,0.79,cpu3:299949,3,1690,83.4,cpu0:1692/cpu1:1684/cpu2:1683/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[118/160] rep 8  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999902(c203827+d9796074) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=51.2 mhz_all=cpu0:1693/cpu1:1683/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165506,8,a,100,worst,9900,accept,30000,64,300000,0,9999902,299988,0,0,0,299988,0,0,0,,3.41,2.19,-,3,1690,51.2,cpu0:1693/cpu1:1683/cpu2:1779/cpu3:1690,1209130002,300004,4030.38
+RESULT=OK
+SUCCESS
+[119/160] rep 8  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205130+d9794789) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.2 mhz_all=cpu0:1705/cpu1:1690/cpu2:1685/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165519,8,b0,100,worst,9900,accept,30000,64,300000,0,9999920,299931,299931,0,0,0,0,299970,25977920,86.60,3.47,2.02,cpu3:299931,3,1691,57.2,cpu0:1705/cpu1:1690/cpu2:1685/cpu3:1691,337266605,299944,1124.43
+RESULT=OK
+SUCCESS
+[120/160] rep 8  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999841(c203866+d9795975) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=55.6 mhz_all=cpu0:1693/cpu1:1688/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165533,8,b1,100,worst,9900,accept,30000,64,300000,0,9999841,299951,299951,0,0,0,0,299984,160172346,533.94,3.87,2.25,cpu3:299951,3,1690,55.6,cpu0:1693/cpu1:1688/cpu2:1683/cpu3:1690,335510619,299964,1118.50
+RESULT=OK
+SUCCESS
+[121/160] rep 8  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c203464+d9796455) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=59.6 mhz_all=cpu0:1699/cpu1:1683/cpu2:1873/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165546,8,a,100,best,80,accept,30000,64,300000,0,9999920,300000,0,0,0,300000,0,0,0,,3.05,1.80,-,3,1691,59.6,cpu0:1699/cpu1:1683/cpu2:1873/cpu3:1691,294243849,300013,980.77
+RESULT=OK
+SUCCESS
+[122/160] rep 8  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204811+d9795109) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.2 mhz_all=cpu0:1721/cpu1:1804/cpu2:1781/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165600,8,b1,100,best,80,accept,30000,64,300000,0,9999920,300000,300014,0,0,0,0,300054,51061204,170.17,4.17,1.96,cpu3:300014,3,1690,57.2,cpu0:1721/cpu1:1804/cpu2:1781/cpu3:1690,340169005,300014,1133.84
+RESULT=OK
+SUCCESS
+[123/160] rep 8  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205527+d9794392) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.6 mhz_all=cpu0:1696/cpu1:1873/cpu2:1782/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165613,8,b2,100,worst,9900,accept,30000,64,300000,0,9999920,299203,299203,0,0,0,0,299238,113407523,378.99,4.05,2.45,cpu3:299203,3,1691,56.6,cpu0:1696/cpu1:1873/cpu2:1782/cpu3:1691,331455092,299216,1107.75
+RESULT=OK
+SUCCESS
+[124/160] rep 8  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205906+d9794013) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1687/cpu1:1683/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165626,8,b0,100,miss,9999,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300037,25090386,83.62,3.32,1.89,cpu3:300000,3,1690,57.4,cpu0:1687/cpu1:1683/cpu2:1779/cpu3:1690,342800436,300013,1142.62
+RESULT=OK
+SUCCESS
+[125/160] rep 8  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c205694+d9794226) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=83.9 mhz_all=cpu0:1693/cpu1:1683/cpu2:1778/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165639,8,b2,100,miss,9999,drop,30000,64,300000,0,9999921,0,0,299968,0,0,0,300004,103365976,344.55,2.21,0.76,cpu3:299968,3,1688,83.9,cpu0:1693/cpu1:1683/cpu2:1778/cpu3:1688,0,0,
+RESULT=OK
+SUCCESS
+[126/160] rep 8  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204483+d9795436) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=57.1 mhz_all=cpu0:1689/cpu1:1683/cpu2:1878/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165653,8,b0,100,best,80,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300038,27129017,90.42,3.70,2.09,cpu3:300000,3,1688,57.1,cpu0:1689/cpu1:1683/cpu2:1878/cpu3:1688,335980769,300016,1119.88
+RESULT=OK
+SUCCESS
+[127/160] rep 8  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204621+d9795298) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=55.4 mhz_all=cpu0:1708/cpu1:1691/cpu2:1685/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165706,8,a,100,middle,5500,accept,30000,64,300000,0,9999920,299978,0,0,0,299978,0,0,0,,3.89,1.94,-,3,1690,55.4,cpu0:1708/cpu1:1691/cpu2:1685/cpu3:1690,788680393,299991,2629.01
+RESULT=OK
+SUCCESS
+[128/160] rep 8  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205140+d9794778) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.2 mhz_all=cpu0:1709/cpu1:1688/cpu2:1688/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165720,9,b1,100,best,80,accept,30000,64,300000,0,9999919,299997,299997,0,0,0,0,300033,42994765,143.30,3.44,1.86,cpu3:299997,3,1690,57.2,cpu0:1709/cpu1:1688/cpu2:1688/cpu3:1690,332514756,300010,1108.35
+RESULT=OK
+SUCCESS
+[129/160] rep 9  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203252+d9796667) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1692/cpu1:1685/cpu2:1688/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165733,9,b0,100,miss,9999,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300037,25663998,85.54,3.79,2.27,cpu3:300000,3,1690,57.1,cpu0:1692/cpu1:1685/cpu2:1688/cpu3:1690,338892374,300014,1129.59
+RESULT=OK
+SUCCESS
+[130/160] rep 9  b0 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204248+d9795671) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.4 mhz_all=cpu0:1692/cpu1:2065/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165746,9,b2,100,best,80,accept,30000,64,300000,0,9999919,299983,299983,0,0,0,0,300021,37456931,124.85,3.36,1.94,cpu3:299983,3,1690,57.4,cpu0:1692/cpu1:2065/cpu2:1683/cpu3:1690,333501378,299996,1111.69
+RESULT=OK
+SUCCESS
+[131/160] rep 9  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204449+d9795470) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1712/cpu1:1684/cpu2:1786/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165759,9,b2,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300040,77100345,256.97,3.36,1.91,cpu3:300000,3,1690,57.1,cpu0:1712/cpu1:1684/cpu2:1786/cpu3:1690,326658779,300013,1088.82
+RESULT=OK
+SUCCESS
+[132/160] rep 9  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c205208+d9794712) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=54.6 mhz_all=cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165813,9,a,100,middle,5500,accept,30000,64,300000,0,9999920,299997,0,0,0,299997,0,0,0,,4.38,2.33,-,3,1691,54.6,cpu0:1692/cpu1:1683/cpu2:1683/cpu3:1691,801791499,300010,2672.55
+RESULT=OK
+SUCCESS
+[133/160] rep 9  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204184+d9795734) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=83.3 mhz_all=cpu0:1692/cpu1:1688/cpu2:1686/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165826,9,b1,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,299986,0,0,0,300018,149998125,499.96,2.17,0.72,cpu3:299986,3,1689,83.3,cpu0:1692/cpu1:1688/cpu2:1686/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[134/160] rep 9  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204670+d9795249) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1693 deep_idle_pct=56.8 mhz_all=cpu0:1712/cpu1:1843/cpu2:1684/cpu3:1693
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165840,9,b1,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300040,78158031,260.49,3.51,1.95,cpu3:300000,3,1693,56.8,cpu0:1712/cpu1:1843/cpu2:1684/cpu3:1693,338375193,300016,1127.86
+RESULT=OK
+SUCCESS
+[135/160] rep 9  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999925(c206634+d9793291) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1693 deep_idle_pct=63.1 mhz_all=cpu0:1693/cpu1:1873/cpu2:1873/cpu3:1693
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165853,9,a,100,miss,9999,drop,30000,64,300000,0,9999925,0,0,0,0,0,299948,0,0,,3.23,1.88,-,3,1693,63.1,cpu0:1693/cpu1:1873/cpu2:1873/cpu3:1693,1259221448,299948,4198.13
+RESULT=OK
+SUCCESS
+[136/160] rep 9  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206181+d9793738) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.5 mhz_all=cpu0:1693/cpu1:1783/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165906,9,b0,100,middle,5500,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300036,25248970,84.15,3.38,1.91,cpu3:300000,3,1690,57.5,cpu0:1693/cpu1:1783/cpu2:1684/cpu3:1690,343371253,300016,1144.51
+RESULT=OK
+SUCCESS
+[137/160] rep 9  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206256+d9793664) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1692/cpu1:1685/cpu2:1686/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165919,9,b0,100,worst,9900,accept,30000,64,300000,0,9999920,299986,299986,0,0,0,0,300024,26495937,88.31,4.32,2.10,cpu3:299986,3,1690,57.1,cpu0:1692/cpu1:1685/cpu2:1686/cpu3:1690,340690881,299999,1135.64
+RESULT=OK
+SUCCESS
+[138/160] rep 9  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205619+d9794300) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=83.9 mhz_all=cpu0:1712/cpu1:1684/cpu2:1682/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165933,9,b2,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,299963,0,0,0,300001,105712790,352.37,2.10,0.72,cpu3:299963,3,1690,83.9,cpu0:1712/cpu1:1684/cpu2:1682/cpu3:1690,0,0,
+RESULT=OK
+SUCCESS
+[139/160] rep 9  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c207055+d9792865) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.6 mhz_all=cpu0:1691/cpu1:1682/cpu2:1682/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165946,9,a,100,best,80,accept,30000,64,300000,0,9999921,299348,0,0,0,299348,0,0,0,,3.12,1.89,-,3,1690,59.6,cpu0:1691/cpu1:1682/cpu2:1682/cpu3:1690,298674774,299364,997.70
+RESULT=OK
+SUCCESS
+[140/160] rep 9  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c206793+d9793125) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1681 deep_idle_pct=57.0 mhz_all=cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1681
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_165959,9,b0,100,best,80,accept,30000,64,300000,0,9999919,299933,299933,0,0,0,0,299983,26769159,89.24,3.83,2.20,cpu3:299933,3,1681,57.0,cpu0:1692/cpu1:1684/cpu2:1684/cpu3:1681,337973687,299946,1126.78
+RESULT=OK
+SUCCESS
+[141/160] rep 9  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c208812+d9791107) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.2 mhz_all=cpu0:1692/cpu1:1683/cpu2:1684/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170012,9,b1,100,worst,9900,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300032,152456392,508.13,3.58,2.04,cpu3:300000,3,1690,56.2,cpu0:1692/cpu1:1683/cpu2:1684/cpu3:1690,342504156,300013,1141.63
+RESULT=OK
+SUCCESS
+[142/160] rep 9  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999918(c209172+d9790746) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.0 mhz_all=cpu0:1692/cpu1:1688/cpu2:1779/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170026,9,b2,100,worst,9900,accept,30000,64,300000,0,9999918,299979,299979,0,0,0,0,300014,114123625,380.39,4.18,2.08,cpu3:299979,3,1691,57.0,cpu0:1692/cpu1:1688/cpu2:1779/cpu3:1691,333809632,299992,1112.73
+RESULT=OK
+SUCCESS
+[143/160] rep 9  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c206243+d9793677) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=51.1 mhz_all=cpu0:1687/cpu1:1874/cpu2:2064/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170039,9,a,100,worst,9900,accept,30000,64,300000,0,9999921,299091,0,0,0,299091,0,0,0,,4.03,2.66,-,3,1686,51.1,cpu0:1687/cpu1:1874/cpu2:2064/cpu3:1686,1207370478,299105,4036.61
+RESULT=OK
+SUCCESS
+[144/160] rep 9  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c209153+d9790766) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.9 mhz_all=cpu0:1717/cpu1:1682/cpu2:1777/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170052,10,b2,100,worst,9900,accept,30000,64,300000,0,9999920,299548,299548,0,0,0,0,299583,112527356,375.61,3.48,1.98,cpu3:299548,3,1690,56.9,cpu0:1717/cpu1:1682/cpu2:1777/cpu3:1690,330897523,299561,1104.61
+RESULT=OK
+SUCCESS
+[145/160] rep 10  b2 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206704+d9793215) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1697 deep_idle_pct=57.4 mhz_all=cpu0:1691/cpu1:2577/cpu2:1968/cpu3:1697
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170105,10,b0,100,middle,5500,accept,30000,64,300000,0,9999920,299980,299980,0,0,0,0,300021,27040156,90.13,3.45,1.95,cpu3:299980,3,1697,57.4,cpu0:1691/cpu1:2577/cpu2:1968/cpu3:1697,338073732,299993,1126.94
+RESULT=OK
+SUCCESS
+[146/160] rep 10  b0 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c206937+d9792982) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=56.9 mhz_all=cpu0:1692/cpu1:1856/cpu2:1971/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170119,10,b1,100,best,80,accept,30000,64,300000,0,9999920,300000,300000,0,0,0,0,300036,45906958,153.00,3.89,2.24,cpu3:300000,3,1691,56.9,cpu0:1692/cpu1:1856/cpu2:1971/cpu3:1691,338272358,300014,1127.52
+RESULT=OK
+SUCCESS
+[147/160] rep 10  b1 best  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999924(c205794+d9794130) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=51.1 mhz_all=cpu0:1692/cpu1:1688/cpu2:1687/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170132,10,a,100,worst,9900,accept,30000,64,300000,0,9999924,299560,0,0,0,299560,0,0,0,,4.23,2.25,-,3,1688,51.1,cpu0:1692/cpu1:1688/cpu2:1687/cpu3:1688,1205103407,299573,4022.74
+RESULT=OK
+SUCCESS
+[148/160] rep 10  a worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204978+d9794941) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.0 mhz_all=cpu0:1693/cpu1:1683/cpu2:1959/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170146,10,b2,100,middle,5500,accept,30000,64,300000,0,9999920,299952,299952,0,0,0,0,299984,75498170,251.67,3.45,1.93,cpu3:299952,3,1690,57.0,cpu0:1693/cpu1:1683/cpu2:1959/cpu3:1690,330512882,299965,1101.84
+RESULT=OK
+SUCCESS
+[149/160] rep 10  b2 middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999902(c204934+d9794967) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=56.2 mhz_all=cpu0:1718/cpu1:1690/cpu2:1779/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170159,10,b1,100,worst,9900,accept,30000,64,300000,0,9999902,300000,300000,0,0,0,0,300043,156804021,522.61,4.00,2.29,cpu3:300000,3,1690,56.2,cpu0:1718/cpu1:1690/cpu2:1779/cpu3:1690,335554783,300014,1118.46
+RESULT=OK
+SUCCESS
+[150/160] rep 10  b1 worst  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204312+d9795609) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.1 mhz_all=cpu0:1712/cpu1:1784/cpu2:1778/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170213,10,b1,100,middle,5500,accept,30000,64,300000,0,9999921,299955,299955,0,0,0,0,299991,77432687,258.12,3.55,2.02,cpu3:299955,3,1691,57.1,cpu0:1712/cpu1:1784/cpu2:1778/cpu3:1691,334490909,299968,1115.09
+RESULT=OK
+SUCCESS
+[151/160] rep 10  b1 middle  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205732+d9794186) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1686 deep_idle_pct=63.8 mhz_all=cpu0:1693/cpu1:1683/cpu2:1694/cpu3:1686
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170226,10,a,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,0,0,0,299962,0,0,,2.69,1.54,-,3,1686,63.8,cpu0:1693/cpu1:1683/cpu2:1694/cpu3:1686,1253119651,299962,4177.59
+RESULT=OK
+SUCCESS
+[152/160] rep 10  a miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203336+d9796583) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1691 deep_idle_pct=57.0 mhz_all=cpu0:1713/cpu1:1876/cpu2:2063/cpu3:1691
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170239,10,b2,100,best,80,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300038,37688033,125.61,4.35,2.12,cpu3:300000,3,1691,57.0,cpu0:1713/cpu1:1876/cpu2:2063/cpu3:1691,334419631,300016,1114.67
+RESULT=OK
+SUCCESS
+[153/160] rep 10  b2 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9900 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203784+d9796134) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.1 mhz_all=cpu0:1695/cpu1:1780/cpu2:1778/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170252,10,b0,100,worst,9900,accept,30000,64,300000,0,9999919,299393,299393,0,0,0,0,299431,26877825,89.76,3.34,1.82,cpu3:299393,3,1690,57.1,cpu0:1695/cpu1:1780/cpu2:1778/cpu3:1690,335566834,299406,1120.78
+RESULT=OK
+SUCCESS
+[154/160] rep 10  b0 worst  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204719+d9795201) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=59.5 mhz_all=cpu0:1698/cpu1:1686/cpu2:1879/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170306,10,a,100,best,80,accept,30000,64,300000,0,9999920,299975,0,0,0,299975,0,0,0,,3.03,1.87,-,3,1690,59.5,cpu0:1698/cpu1:1686/cpu2:1879/cpu3:1690,295459722,299988,984.91
+RESULT=OK
+SUCCESS
+[155/160] rep 10  a best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:80 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c204106+d9795813) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.2 mhz_all=cpu0:1692/cpu1:1778/cpu2:1778/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170319,10,b0,100,best,80,accept,30000,64,300000,0,9999919,300000,300000,0,0,0,0,300035,25804950,86.01,3.83,2.25,cpu3:300000,3,1690,57.2,cpu0:1692/cpu1:1778/cpu2:1778/cpu3:1690,336691621,300013,1122.26
+RESULT=OK
+SUCCESS
+[156/160] rep 10  b0 best  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_compre
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999920(c204328+d9795591) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1688 deep_idle_pct=83.9 mhz_all=cpu0:1693/cpu1:2265/cpu2:1975/cpu3:1688
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170332,10,b2,100,miss,9999,drop,30000,64,300000,0,9999920,0,0,300000,0,0,0,300034,104302769,347.64,2.19,0.79,cpu3:300000,3,1688,83.9,cpu0:1693/cpu1:2265/cpu2:1975/cpu3:1688,0,0,
+RESULT=OK
+SUCCESS
+[157/160] rep 10  b2 miss  ok
+== casual-lamb: config ==
+iptables jump : 1
+b1_loader     : stopped
+ingress enp0s25.3155 : none
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 0
+nft timer     : on
+rule set      : 100 rules (A)
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:5500 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999921(c204770+d9795151) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=55.3 mhz_all=cpu0:1693/cpu1:1779/cpu2:1683/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170345,10,a,100,middle,5500,accept,30000,64,300000,0,9999921,299927,0,0,0,299927,0,0,0,,3.87,1.95,-,3,1690,55.3,cpu0:1693/cpu1:1779/cpu2:1683/cpu3:1690,795166023,299943,2651.06
+RESULT=OK
+SUCCESS
+[158/160] rep 10  a middle  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : running
+ingress enp0s25.3155 : chain_input
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c205777+d9794142) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1689 deep_idle_pct=82.6 mhz_all=cpu0:1692/cpu1:1683/cpu2:1780/cpu3:1689
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170359,10,b1,100,miss,9999,drop,30000,64,300000,0,9999919,0,0,299984,0,0,0,300025,149073069,496.87,2.53,0.98,cpu3:299984,3,1689,82.6,cpu0:1692/cpu1:1683/cpu2:1780/cpu3:1689,0,0,
+RESULT=OK
+SUCCESS
+[159/160] rep 10  b1 miss  ok
+== casual-lamb: config ==
+iptables jump : 0
+b1_loader     : stopped
+ingress enp0s25.3155 : firewall_empty
+egress enp0s25.3154 : count_forwarded
+bpf_stats     : 1
+nft timer     : on
+rule set      : -
+[pktgen] 300000 pkts, 64B, 30000 pps -> 10.35.4.4:9999 (vlan 3155)
+     pkts-sofar: 300000  errors: 0
+Result: OK: 9999919(c203945+d9795973) usec, 300000 (64byte,0frags)
+  30000pps 15Mb/sec (15360000bps) errors: 0
+pkt_cpu=3 pkt_cpu_mhz=1690 deep_idle_pct=57.5 mhz_all=cpu0:1692/cpu1:1873/cpu2:2254/cpu3:1690
+timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call
+20261201_170412,10,b0,100,miss,9999,accept,30000,64,300000,0,9999919,299999,299999,0,0,0,0,300038,26035859,86.78,3.40,1.91,cpu3:299999,3,1690,57.5,cpu0:1692/cpu1:1873/cpu2:2254/cpu3:1690,336357289,300015,1121.13
+RESULT=OK
+SUCCESS
+[160/160] rep 10  b0 miss  ok
+[sweep] done: 160/160 ok -> /home/ubuntu/srinika/results/all_20261201_155309_nft/sweep_20261201_162841_n100.csv

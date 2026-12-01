@@ -4,7 +4,11 @@
 # pktgen uses the physical test NIC and adds the VLAN tag itself
 # (pktgen on a VLAN interface is unreliable).
 #
-# Usage: sudo bash scripts/pktgen_sender.sh <pps> <pkt_size> <num_packets> <dst_port>
+# Usage: sudo bash scripts/pktgen_sender.sh <pps> <pkt_size|imix> <num_packets> <dst_port>
+#   pkt_size  frame size in bytes without FCS (64 = the smallest Ethernet frame), or
+#   imix      Simple IMIX, the standard traffic mix of test equipment: frames of 64, 594 and
+#             1518 bytes in the ratio 7:4:1 (mean 362 B), mixed at random by pktgen (imix_weights,
+#             kernel >= 5.11). Keep pps x 362 B x 8 well below the 100 Mbit link: <= 25 000 pps.
 set -euo pipefail
 
 PPS=${1:-10000}
@@ -29,7 +33,11 @@ pg "$THREAD" rem_device_all
 pg "$THREAD" "add_device $IFACE"
 pg "$IFACE" "count $NUM_PKTS"
 pg "$IFACE" "delay $DELAY"
-pg "$IFACE" "pkt_size $PKT_SIZE"
+if [ "$PKT_SIZE" = imix ]; then
+    pg "$IFACE" "imix_weights 64,7 594,4 1518,1"
+else
+    pg "$IFACE" "pkt_size $PKT_SIZE"
+fi
 pg "$IFACE" "vlan_id $VLAN"
 pg "$IFACE" "dst $DST_IP"
 pg "$IFACE" "dst_mac $DST_MAC"
@@ -40,6 +48,6 @@ pg "$IFACE" "udp_src_max $SRC_PORT"
 pg "$IFACE" "udp_dst_min $DST_PORT"
 pg "$IFACE" "udp_dst_max $DST_PORT"
 
-echo "[pktgen] $NUM_PKTS pkts, ${PKT_SIZE}B, $PPS pps -> $DST_IP:$DST_PORT (vlan $VLAN)"
+echo "[pktgen] $NUM_PKTS pkts, ${PKT_SIZE} B, $PPS pps -> $DST_IP:$DST_PORT (vlan $VLAN)"
 pg pgctrl start
 grep -E "Result|pkts-sofar|errors" "$PG/$IFACE"

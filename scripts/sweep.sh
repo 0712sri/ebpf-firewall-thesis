@@ -30,21 +30,22 @@ export RESULTS=$RDIR/sweep_${STAMP}_n${RULES}.csv
 LOG=$RDIR/sweep_${STAMP}_n${RULES}.log
 mkdir -p "$(dirname "$RESULTS")"
 
+PKT_SIZES=${PKT_SIZES:-64}; PKT_SIZES=${PKT_SIZES//,/ }   # e.g. PKT_SIZES="64 imix": both, shuffled together
 pairs=()
-for c in $CONFIGS; do for p in $POSITIONS; do pairs+=("$c $p"); done; done
+for c in $CONFIGS; do for p in $POSITIONS; do for s in $PKT_SIZES; do pairs+=("$c $p $s"); done; done; done
 total=$(( REPS * ${#pairs[@]} ))
 echo "[sweep] $total runs: $REPS reps x ${#pairs[@]} pairs, $RULES rules, $PPS pps, $COUNT pkts -> $RESULTS" | tee "$LOG"
 
 n=0; ok=0
 for rep in $(seq 1 "$REPS"); do
-    while read -r c p; do
+    while read -r c p s; do
         n=$((n + 1))
-        if REP=$rep bash scripts/fwexp.sh "$c" "$p" "$PPS" "$COUNT" 64 "$RULES" < /dev/null >> "$LOG" 2>&1; then
+        if REP=$rep bash scripts/fwexp.sh "$c" "$p" "$PPS" "$COUNT" "$s" "$RULES" < /dev/null >> "$LOG" 2>&1; then
             ok=$((ok + 1)); status=ok
         else
             status=FAILED
         fi
-        echo "[$n/$total] rep $rep  $c $p  $status" | tee -a "$LOG"
+        echo "[$n/$total] rep $rep  $c $p $s  $status" | tee -a "$LOG"
     done < <(printf '%s\n' "${pairs[@]}" | shuf)
 done
 

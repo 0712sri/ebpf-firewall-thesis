@@ -8,6 +8,7 @@
 #   bash scripts/run.sh all 5 "10" 140000     # high rate (near the 100 Mbit line rate)
 #   bash scripts/run.sh all 3 "1000" "60000 90000 120000"   # rate sweep: several rates, one folder
 #   bash scripts/run.sh all 3 1000 60000,90000,120000         # the same without quotes (for NTAS)
+#   PKT_SIZES="64 imix" bash scripts/run.sh all 3 "10 100 1000" 20000   # 64 B and IMIX, interleaved
 #
 # Each run takes ~15 s (10 s traffic). One config with the defaults:
 # 3 sizes x 4 positions x 15 reps = 180 runs = ~40 min; "all" = ~2.6 h. Use tmux.
@@ -33,14 +34,14 @@ case "$CFG" in
     *) echo "config must be a, b0, b1, b2 or all"; exit 1 ;;
 esac
 
-NFT=$([ "${TRACE_NFT:-0}" = 1 ] && echo _nft || true)   # TRACE_NFT=1 bash scripts/run.sh ...: also time netfilter (A)
+NFT=$([ "${TRACE_NFT:-0}" = 1 ] && echo _nft || true)$(grep -q imix <<<"${PKT_SIZES:-}" && echo _imix || true)   # TRACE_NFT=1 bash scripts/run.sh ...: also time netfilter (A)
 OUT=$HOME/srinika/results/${CFG}_$(date +%Y%m%d_%H%M%S)${NFT}${NTAS_TAG:+_$NTAS_TAG}   # NTAS: ..._exp<id>_run<id>
 mkdir -p "$OUT"
 LOG=$OUT/run.log
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
 
 {
-echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)  netfilter timer=${TRACE_NFT:-0}"
+echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)  netfilter timer=${TRACE_NFT:-0}  packet sizes=${PKT_SIZES:-64}"
 echo "[run] repo $(git rev-parse --short HEAD 2>/dev/null) on $(hostname), started $(date)"
 
 # preflight: casual-lamb has the same code and built objects for every size, nothing active
@@ -116,7 +117,8 @@ cat "$OUT/summary.txt"
 
 # status line for NTAS (and for you): every planned run present and correct -> SUCCESS
 n_rates=$(wc -w <<<"$RATES"); n_sizes=$(wc -w <<<"$SIZES"); n_cfg=$(wc -w <<<"$CONFIGS")
-planned=$((REPS * n_cfg * 4 * n_sizes * n_rates)); got=$(($(wc -l < "$OUT/results.csv") - 1))
+n_pkt=$(wc -w <<<"${PKT_SIZES:-64}")
+planned=$((REPS * n_cfg * 4 * n_sizes * n_rates * n_pkt)); got=$(($(wc -l < "$OUT/results.csv") - 1))
 echo "[run] $got of $planned planned runs in results.csv"
 if [ "$got" = "$planned" ] && grep -q ' 0 tail-call failures, 0 runs with an unexpected verdict' "$OUT/summary.txt"; then
     echo SUCCESS

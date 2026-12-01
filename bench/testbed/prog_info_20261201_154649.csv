@@ -1,0 +1,16 @@
+config,rules,program,insns,xlated_bytes,jited_bytes,verified_insns,load_ms_mean,load_ms_sd,reps
+b0,10,firewall_empty,80,640,426,,8.28,0.40,5
+b1,10,chain_custom,214,1712,989,,8.28,0.10,5
+b1,10,chain_forward,74,592,405,,8.28,0.10,5
+b1,10,chain_input,140,1120,749,,8.28,0.10,5
+b2,10,firewall_compressed,330,2640,1613,,8.65,0.21,5
+b0,100,firewall_empty,80,640,426,,8.08,0.40,5
+b1,100,chain_custom,2484,19872,12190,,21.79,1.30,5
+b1,100,chain_forward,74,592,405,,21.79,1.30,5
+b1,100,chain_input,140,1120,749,,21.79,1.30,5
+b2,100,firewall_compressed,2683,21464,13029,,24.50,1.50,5
+b0,1000,firewall_empty,80,640,426,,8.44,0.35,5
+b1,1000,chain_custom,25609,204872,128526,,712.52,2.59,5
+b1,1000,chain_forward,74,592,405,,712.52,2.59,5
+b1,1000,chain_input,140,1120,749,,712.52,2.59,5
+b2,1000,firewall_compressed,26334,210672,123114,,1188.64,7.53,5
