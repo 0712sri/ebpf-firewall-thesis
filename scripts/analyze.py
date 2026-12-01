@@ -173,7 +173,7 @@ def per_rule_cost(summ):
     S = {(s["run"], s["pps"], s["rules"], s["config"], s["position"]): s for s in summ}
     out = []
     for (run, pps, n, cfg, pos), w in S.items():
-        if pos != "worst" or cfg not in ("b1", "b2") or (run, pps, n, cfg, "best") not in S:
+        if pos != "worst" or cfg not in ("a", "b1", "b2") or (run, pps, n, cfg, "best") not in S:
             continue
         b = S[run, pps, n, cfg, "best"]
         if w["mean"] is None or b["mean"] is None:
@@ -252,7 +252,14 @@ def fig_ns_vs_rules(summ, run, pps):
     legend(fig, cfgs)
     note = ("A: netfilter timer (fentry/fexit on nft_do_chain at FORWARD); B: bpf_stats run_time_ns / run_cnt"
             if "a" in cfgs else "bpf_stats run_time_ns / run_cnt; A has no in-program timer in this run")
-    save(fig, "fig1_ns_per_packet_vs_rules", "Per-packet time grows with the rules a packet passes; B2 stays below B1",
+    title = "Per-packet time grows with the rules a packet passes; B2 stays below B1"
+    if "a" in cfgs:
+        ratio = [S["a", n, p]["mean"] / S["b2", n, p]["mean"] for n in sizes for p in ("worst", "miss")
+                 if ("a", n, p) in S and ("b2", n, p) in S and S["a", n, p]["mean"] and S["b2", n, p]["mean"]]
+        if ratio:
+            title = (f"iptables needs {min(ratio):.1f}-{max(ratio):.0f}x the time of B2 per packet "
+                     "(last rule / no match); B2 stays below B1")
+    save(fig, "fig1_ns_per_packet_vs_rules", title,
          f"{note}. Mean ± 95% CI, {pps:,} pps, run {run}.")
 
 
@@ -286,22 +293,24 @@ def fig_saving(b1b2, run, pps):
 def fig_per_rule(cost, run, pps):
     D = [d for d in cost if d["run"] == run and d["pps"] == pps]
     sizes = sorted({d["rules"] for d in D})
+    cfgs = [c for c in ("a", "b1", "b2") if any(d["config"] == c for d in D)]
+    w = 0.8 / len(cfgs)
     fig, ax = plt.subplots(figsize=(7, 3.8))
-    for i, c in enumerate(("b1", "b2")):
+    for i, c in enumerate(cfgs):
         for j, n in enumerate(sizes):
             d = next((d for d in D if d["config"] == c and d["rules"] == n), None)
             if not d:
                 continue
-            x = j + (i - 0.5) * 0.36
-            ax.bar(x, d["ns_per_rule"], 0.34, color=COL[c], label=NAME[c] if j == 0 else None)
+            x = j - 0.4 + w * (i + 0.5)
+            ax.bar(x, d["ns_per_rule"], w * 0.92, color=COL[c], label=NAME[c] if j == 0 else None)
             ax.errorbar(x, d["ns_per_rule"], yerr=d["ns_per_rule_ci"], color=INK2, lw=1, capsize=2)
-            ax.text(x, d["ns_per_rule"] + d["ns_per_rule_ci"] + 0.15, f"{d['ns_per_rule']:.1f}", ha="center",
+            ax.text(x, d["ns_per_rule"] + d["ns_per_rule_ci"] + 0.3, f"{d['ns_per_rule']:.1f}", ha="center",
                     fontsize=8, color=INK)
     ax.set_xticks(range(len(sizes))); ax.set_xticklabels([f"{n} rules" for n in sizes])
     ax.set_ylabel("ns per extra rule checked", fontsize=9, color=INK2)
-    ax.legend(frameon=False, fontsize=9, loc="upper left")
+    ax.legend(frameon=False, fontsize=9, loc="upper right")
     style(ax)
-    save(fig, "fig3_cost_per_rule", "Each extra rule costs B1 more than B2, and both more at 1000 rules",
+    save(fig, "fig3_cost_per_rule", "Each extra rule costs iptables several times more than eBPF; B2 below B1 at 100 and 1000 rules",
          f"(worst - best) / rules between them, whiskers = 95% CI, {pps:,} pps, run {run}.")
 
 
