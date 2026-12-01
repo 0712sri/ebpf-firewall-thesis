@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""scripts/analyze.py - results.csv files -> thesis tables and figures.
+
+Runs on the laptop, after the result folders are copied into bench/testbed/.
+
+Usage:
+    python3 scripts/analyze.py                         # every bench/testbed/all_*/results.csv
+    python3 scripts/analyze.py bench/testbed/all_20261125_164434 ...   # only these folders
+
+Output: bench/testbed/analysis/
+    summary.csv        one row per (run folder, pps, rules, config, position):
+                       n, mean, sd, 95% CI, median, IQR, CV, forwarded %, CPU %, clock, deep idle
+    b1_vs_b2.csv       RQ2: B2 - B1 per (pps, rules, position): difference, % reduction,
+                       95% CI of the difference, Welch t-test
+    rule_cost.csv      B1 and B2 minus the empty program B0 (the cost of the rules alone)
+    per_rule_cost.csv  ns per extra rule, per rule-set size: (worst - best) / rules between
+    tables.md          the same tables, ready to paste
+    fig*.png / .pdf    the figures (PDF for the thesis, PNG to look at)
+
+Which data goes where:
+    RQ2 figures (1, 2, 3, 7): the run folder with the most rule sizes at 30 000 pps
+                              (the full run of 25 Nov).
+    Rate figures (4, 5, 6):   1000 rules, the run folder with the most rates
+                              (the rate sweep); without one, all 1000-rule rows.
+Needs: python3 -m pip install matplotlib scipy
+"""
+import csv, glob, math, os, statistics as st, sys
+from collections import defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from scipy import stats
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "bench", "testbed", "analysis")
+POS = ["best", "middle", "worst", "miss"]
+CFG = ["a", "b0", "b1", "b2"]
+NAME = {"a": "A (iptables)", "b0": "B0 (no rules)", "b1": "B1 (tail calls)", "b2": "B2 (compressed)"}
+# one colour per configuration in every figure (validated categorical slots 1-3 + grey)
+COL = {"b2": "#257de0", "b1": "#f47230", "a": "#00b894", "b0": "#9a9a9a"}
+INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
+
+
+def rules_checked(n, pos):
+    """How many verdict rules a packet passes before its verdict (rule_generator.py layout)."""
+    return {"best": 4, "middle": (4 + n) // 2, "worst": n, "miss": n}[pos]
+
+
+# ---------------------------------------------------------------- load
+def load(paths):
+    files = []
+    for p in paths or sorted(glob.glob(os.path.join(ROOT, "bench", "testbed", "all_*"))):
+        f = p if p.endswith(".csv") else os.path.join(p, "results.csv")
+        if os.path.isfile(f):
+            files.append(f)
+    rows = []
+    for f in files:
+        run = os.path.basename(os.path.dirname(os.path.abspath(f)))
+        for r in csv.DictReader(open(f)):
+            r["run"] = run
+            r["pps"], r["rules"], r["sent"], r["fwd"] = int(r["pps"]), int(r["rules"]), int(r["sent"]), int(r["fwd"])
+            r["ns"] = float(r["ns_per_pkt"]) if r.get("ns_per_pkt") else None
+            for c in ("cpu_busy_pct", "cpu_softirq_pct", "pkt_cpu_mhz", "deep_idle_pct"):
+                v = r.get(c)
+                r[c] = float(v) if v not in (None, "", "0") else None
+            rows.append(r)
+    if not rows:
+        sys.exit("no results.csv found")
+    print(f"[analyze] {len(rows)} runs from {len(files)} folders: " + ", ".join(sorted({r['run'] for r in rows})))
+    return rows
+
+
+# ---------------------------------------------------------------- statistics
+def ci95(v):
+    return stats.t.ppf(0.975, len(v) - 1) * st.stdev(v) / math.sqrt(len(v)) if len(v) > 1 else float("nan")
+
+
+def describe(v):
+    v = sorted(v)
+    q = st.quantiles(v, n=4) if len(v) > 1 else [v[0]] * 3
+    m = st.mean(v)
+    sd = st.stdev(v) if len(v) > 1 else float("nan")
+    return dict(n=len(v), mean=m, sd=sd, ci95=ci95(v), median=st.median(v),
+                q1=q[0], q3=q[2], iqr=q[2] - q[0], cv_pct=100 * sd / m if m else float("nan"))
+
+
+def welch(a, b):
+    """b - a: difference, 95% CI (Welch-Satterthwaite), t, p."""
+    ma, mb, va, vb, na, nb = st.mean(a), st.mean(b), st.variance(a), st.variance(b), len(a), len(b)
+    se = math.sqrt(va / na + vb / nb)
+    df = (va / na + vb / nb) ** 2 / ((va / na) ** 2 / (na - 1) + (vb / nb) ** 2 / (nb - 1))
+    t, p = stats.ttest_ind(b, a, equal_var=False)
+    h = stats.t.ppf(0.975, df) * se
+    return dict(diff=mb - ma, lo=mb - ma - h, hi=mb - ma + h, t=t, p=p, df=df)
+
+
+def avg(g, col):
+    v = [r[col] for r in g if r[col] is not None]
+    return st.mean(v) if v else None
+
+
+def group(rows):
+    g = defaultdict(list)
+    for r in rows:
+        g[(r["run"], r["pps"], r["rules"], r["config"], r["position"])].append(r)
+    return g
+
+
+def summary(groups):
+    out = []
+    for k in sorted(groups, key=lambda k: (k[0], k[1], k[2], CFG.index(k[3]), POS.index(k[4]))):
+        g = groups[k]
+        ns = [r["ns"] for r in g if r["ns"] is not None]
+        d = describe(ns) if ns else dict(n=len(g), mean=None, sd=None, ci95=None, median=None,
+                                         q1=None, q3=None, iqr=None, cv_pct=None)
+        d.update(run=k[0], pps=k[1], rules=k[2], config=k[3], position=k[4],
+                 rules_checked=rules_checked(k[2], k[4]),
+                 fwd_pct=100 * sum(r["fwd"] for r in g) / max(1, sum(r["sent"] for r in g)),
+                 cpu_busy_pct=avg(g, "cpu_busy_pct"), cpu_softirq_pct=avg(g, "cpu_softirq_pct"),
+                 pkt_cpu_mhz=avg(g, "pkt_cpu_mhz"), deep_idle_pct=avg(g, "deep_idle_pct"),
+                 tcfail=sum(int(r["tcfail"] or 0) for r in g),
+                 wrong=sum((r["expected"] == "drop") != (r["fwd"] == 0) for r in g))
+        out.append(d)
+    return out
+
+
+def comparisons(groups):
+    b1b2, cost = [], []
+    for (run, pps, n, cfg, pos), g in groups.items():
+        if cfg != "b2":
+            continue
+        ns = lambda c: [r["ns"] for r in groups.get((run, pps, n, c, pos), []) if r["ns"] is not None]
+        b0, b1, b2 = ns("b0"), ns("b1"), ns("b2")
+        base = dict(run=run, pps=pps, rules=n, position=pos)
+        if len(b1) > 1 and len(b2) > 1:
+            w = welch(b1, b2)
+            b1b2.append(dict(base, b1=st.mean(b1), b2=st.mean(b2), diff=w["diff"], ci_lo=w["lo"], ci_hi=w["hi"],
+                             reduction_pct=-100 * w["diff"] / st.mean(b1), t=w["t"], p=w["p"]))
+        if len(b0) > 1 and len(b1) > 1 and len(b2) > 1:
+            c1, c2 = st.mean(b1) - st.mean(b0), st.mean(b2) - st.mean(b0)
+            e = lambda x: stats.t.ppf(0.975, len(x) - 1) ** 2 * st.variance(x) / len(x)
+            cost.append(dict(base, b0=st.mean(b0), b1_rules=c1, b1_rules_ci=math.sqrt(e(b1) + e(b0)),
+                             b2_rules=c2, b2_rules_ci=math.sqrt(e(b2) + e(b0)),
+                             rule_cost_saved_pct=100 * (c1 - c2) / c1 if c1 > 0 else float("nan")))
+    key = lambda d: (d["run"], d["pps"], d["rules"], POS.index(d["position"]))
+    return sorted(b1b2, key=key), sorted(cost, key=key)
+
+
+def per_rule_cost(summ):
+    """Marginal cost of one rule, per rule-set size: (worst - best) / (rules between them).
+    Both positions run the same parser, counter and jumps, so only the extra rules differ."""
+    S = {(s["run"], s["pps"], s["rules"], s["config"], s["position"]): s for s in summ}
+    out = []
+    for (run, pps, n, cfg, pos), w in S.items():
+        if pos != "worst" or cfg not in ("b1", "b2") or (run, pps, n, cfg, "best") not in S:
+            continue
+        b = S[run, pps, n, cfg, "best"]
+        if w["mean"] is None or b["mean"] is None:
+            continue
+        k = rules_checked(n, "worst") - rules_checked(n, "best")
+        out.append(dict(run=run, pps=pps, rules=n, config=cfg, ns_per_rule=(w["mean"] - b["mean"]) / k,
+                        ns_per_rule_ci=math.hypot(w["ci95"], b["ci95"]) / k, extra_rules=k))
+    return sorted(out, key=lambda d: (d["run"], d["pps"], d["rules"], d["config"]))
+
+
+# ---------------------------------------------------------------- output helpers
+def write_csv(name, rows):
+    if not rows:
+        return
+    with open(os.path.join(OUT, name), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (f"{v:.4g}" if isinstance(v, float) else v) for k, v in r.items()})
+
+
+def md_table(head, rows):
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] +
+                     ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]) + "\n"
+
+
+def fmt(v, d=1):
+    return "-" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:,.{d}f}"
+
+
+def style(ax, title=None):
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color("#bdbdbd")
+    ax.tick_params(colors=INK2, labelsize=9)
+    if title:
+        ax.set_title(title, fontsize=10, color=INK, loc="left")
+
+
+def save(fig, name, title, note):
+    fig.suptitle(title, x=0.01, ha="left", fontsize=12, color=INK)
+    fig.text(0.01, 0.005, note, fontsize=8, color=INK2, ha="left", va="bottom")
+    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
+    for ext in ("png", "pdf"):
+        fig.savefig(os.path.join(OUT, f"{name}.{ext}"), dpi=200)
+    plt.close(fig)
+    print(f"[analyze] {name}.png/.pdf")
+
+
+def legend(fig, cfgs):
+    h = [plt.Line2D([], [], color=COL[c], marker="o", lw=2, ms=6) for c in cfgs]
+    fig.legend(h, [NAME[c] for c in cfgs], loc="upper right", ncol=len(cfgs), frameon=False, fontsize=9,
+               bbox_to_anchor=(1, 0.95))
+
+
+# ---------------------------------------------------------------- figures
+def fig_ns_vs_rules(summ, run, pps):
+    S = {(s["config"], s["rules"], s["position"]): s for s in summ if s["run"] == run and s["pps"] == pps}
+    sizes = sorted({k[1] for k in S})
+    fig, axs = plt.subplots(1, 4, figsize=(11, 3.6), sharey=True)
+    for ax, pos in zip(axs, POS):
+        for c in ("b0", "b1", "b2"):
+            pts = [(n, S[c, n, pos]) for n in sizes if (c, n, pos) in S and S[c, n, pos]["mean"] is not None]
+            if pts:
+                ax.errorbar([n for n, _ in pts], [s["mean"] for _, s in pts], yerr=[s["ci95"] for _, s in pts],
+                            color=COL[c], marker="o", ms=5, lw=2, capsize=3)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xticks(sizes); ax.set_xticklabels([str(n) for n in sizes])
+        ax.set_xlabel("rules in the rule set", fontsize=9, color=INK2)
+        style(ax, pos)
+    axs[0].set_ylabel("ns per packet (log)", fontsize=9, color=INK2)
+    legend(fig, ["b0", "b1", "b2"])
+    save(fig, "fig1_ns_per_packet_vs_rules", "Per-packet time grows with the rules a packet passes; B2 stays below B1",
+         f"bpf_stats run_time_ns / run_cnt, mean ± 95% CI, {pps:,} pps, run {run}. A has no in-program timer.")
+
+
+def fig_saving(b1b2, run, pps):
+    D = [d for d in b1b2 if d["run"] == run and d["pps"] == pps]
+    sizes = sorted({d["rules"] for d in D})
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    w = 0.8 / len(sizes)
+    for i, n in enumerate(sizes):
+        for j, pos in enumerate(POS):
+            d = next((d for d in D if d["rules"] == n and d["position"] == pos), None)
+            if not d:
+                continue
+            x = j - 0.4 + w * (i + 0.5)
+            ax.bar(x, d["reduction_pct"], w * 0.92, color=COL["b2"], alpha=[0.35, 0.65, 1][i % 3],
+                   label=f"{n} rules" if j == 0 else None)
+            lo, hi = -100 * d["ci_hi"] / d["b1"], -100 * d["ci_lo"] / d["b1"]
+            ax.errorbar(x, d["reduction_pct"], yerr=[[d["reduction_pct"] - lo], [hi - d["reduction_pct"]]],
+                        color=INK2, lw=1, capsize=2)
+            ax.text(x, hi + 1, f"{d['reduction_pct']:.0f}%", ha="center", fontsize=8, color=INK)
+    ax.set_xticks(range(len(POS))); ax.set_xticklabels(POS)
+    ax.set_ylabel("B2 time saved vs B1, %", fontsize=9, color=INK2)
+    ax.legend(frameon=False, fontsize=9, ncol=len(sizes), loc="upper left")
+    style(ax)
+    red = lambda n: [d["reduction_pct"] for d in D if d["rules"] == n]
+    save(fig, "fig2_b2_saving", f"Compression saves {min(red(sizes[0])):.0f}-{max(red(sizes[0])):.0f}% at {sizes[0]} rules "
+              f"and up to {max(red(sizes[-1])):.0f}% at {sizes[-1]} rules",
+         f"(B1 - B2) / B1 per position, whiskers = 95% CI of the difference (Welch), {pps:,} pps, run {run}.")
+
+
+def fig_per_rule(cost, run, pps):
+    D = [d for d in cost if d["run"] == run and d["pps"] == pps]
+    sizes = sorted({d["rules"] for d in D})
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    for i, c in enumerate(("b1", "b2")):
+        for j, n in enumerate(sizes):
+            d = next((d for d in D if d["config"] == c and d["rules"] == n), None)
+            if not d:
+                continue
+            x = j + (i - 0.5) * 0.36
+            ax.bar(x, d["ns_per_rule"], 0.34, color=COL[c], label=NAME[c] if j == 0 else None)
+            ax.errorbar(x, d["ns_per_rule"], yerr=d["ns_per_rule_ci"], color=INK2, lw=1, capsize=2)
+            ax.text(x, d["ns_per_rule"] + d["ns_per_rule_ci"] + 0.15, f"{d['ns_per_rule']:.1f}", ha="center",
+                    fontsize=8, color=INK)
+    ax.set_xticks(range(len(sizes))); ax.set_xticklabels([f"{n} rules" for n in sizes])
+    ax.set_ylabel("ns per extra rule checked", fontsize=9, color=INK2)
+    ax.legend(frameon=False, fontsize=9, loc="upper left")
+    style(ax)
+    save(fig, "fig3_cost_per_rule", "Each extra rule costs B1 more than B2, and both more at 1000 rules",
+         f"(worst - best) / rules between them, whiskers = 95% CI, {pps:,} pps, run {run}.")
+
+
+def rate_rows(summ):
+    S = [s for s in summ if s["rules"] == 1000]
+    by_run = defaultdict(set)
+    for s in S:
+        by_run[s["run"]].add(s["pps"])
+    best = max(by_run, key=lambda r: len(by_run[r]), default=None)
+    if best and len(by_run[best]) >= 3:
+        return [s for s in S if s["run"] == best], f"run {best}"
+    return S, "runs " + ", ".join(sorted(by_run))
+
+
+def fig_rate(summ):
+    S, src = rate_rows(summ)
+    if len({s["pps"] for s in S}) < 2:
+        print("[analyze] fewer than 2 rates at 1000 rules: no rate figures")
+        return
+    agg = defaultdict(list)
+    for s in S:
+        agg[(s["config"], s["position"], s["pps"])].append(s)
+    def series(c, pos, col):
+        pts = sorted((p, st.mean([s[col] for s in g if s.get(col) is not None]))
+                     for (cc, pp, p), g in agg.items() if cc == c and pp == pos and any(s.get(col) is not None for s in g))
+        return [p / 1000 for p, _ in pts], [v for _, v in pts]
+
+    # 4: forwarded % vs offered rate
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.6), sharey=True)
+    for ax, pos in zip(axs, ["best", "middle", "worst"]):
+        for c in CFG:
+            x, y = series(c, pos, "fwd_pct")
+            ax.plot(x, y, color=COL[c], marker="o", ms=5, lw=2)
+        ax.set_xlabel("offered rate, 1000 packets/s", fontsize=9, color=INK2)
+        style(ax, pos)
+    axs[0].set_ylabel("forwarded, % of sent", fontsize=9, color=INK2)
+    legend(fig, CFG)
+    save(fig, "fig4_forwarded_vs_rate", "At 1000 rules iptables loses packets first, then B1; B2 follows the link",
+         f"1000 rules, forwarded / sent (egress counter), {src}. B0 shows the 100 Mbit link limit.")
+
+    # 5: CPU busy vs rate (worst)
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+    for ax, pos in zip(axs, ["worst", "miss"]):
+        for c in CFG:
+            x, y = series(c, pos, "cpu_busy_pct")
+            ax.plot(x, y, color=COL[c], marker="o", ms=5, lw=2)
+        ax.axhline(25, color="#9a9a9a", lw=1, ls="--")
+        ax.text(ax.get_xlim()[0], 24.4, " one of four cores full", fontsize=8, color=INK2, ha="left", va="top")
+        ax.set_xlabel("offered rate, 1000 packets/s", fontsize=9, color=INK2)
+        style(ax, pos)
+    axs[0].set_ylabel("CPU busy, % of all 4 cores", fontsize=9, color=INK2)
+    legend(fig, CFG)
+    save(fig, "fig5_cpu_vs_rate", "CPU use rises with rate until the packet core is full",
+         f"1000 rules, /proc/stat (user+nice+system+irq+softirq), {src}. All test packets are processed on one core.")
+
+    # 6: clock of the packet core and B0 time vs rate (two panels, no second axis)
+    if not any(s.get("pkt_cpu_mhz") for s in S):
+        print("[analyze] no clock data yet: no fig6")
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.6))
+    for c in CFG:
+        x, y = series(c, "worst", "pkt_cpu_mhz")
+        axs[0].plot(x, y, color=COL[c], marker="o", ms=5, lw=2)
+    x, y = series("b0", "worst", "mean")
+    axs[1].plot(x, y, color=COL["b0"], marker="o", ms=5, lw=2)
+    axs[0].set_ylabel("clock of the packet core, MHz", fontsize=9, color=INK2)
+    axs[1].set_ylabel("B0 ns per packet", fontsize=9, color=INK2)
+    axs[1].set_ylim(bottom=0)
+    for ax, t in zip(axs, ["clock speed (worst position)", "empty program B0: same work, different time"]):
+        ax.set_xlabel("offered rate, 1000 packets/s", fontsize=9, color=INK2)
+        style(ax, t)
+    legend(fig, CFG)
+    save(fig, "fig6_clock_vs_rate", "At low rates the packet core slows down, so the same work takes longer",
+         f"1000 rules, scaling_cur_freq sampled 2x/s during the traffic, {src}.")
+
+
+def fig_variability(rows, run, pps, n=10):
+    R = [r for r in rows if r["run"] == run and r["pps"] == pps and r["rules"] == n and r["ns"] is not None]
+    if not R:
+        return
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    for j, pos in enumerate(POS):
+        for i, c in enumerate(("b0", "b1", "b2")):
+            v = [r["ns"] for r in R if r["config"] == c and r["position"] == pos]
+            x = j + (i - 1) * 0.25
+            ax.scatter([x + 0.04 * ((k % 5) - 2) for k in range(len(v))], v, s=14, color=COL[c], alpha=0.8,
+                       label=NAME[c] if j == 0 else None, zorder=3)
+            if v:
+                ax.hlines(st.median(v), x - 0.1, x + 0.1, color=INK, lw=1.2, zorder=4)
+    ax.set_xticks(range(len(POS))); ax.set_xticklabels(POS)
+    ax.set_ylabel("ns per packet", fontsize=9, color=INK2)
+    ax.set_ylim(bottom=0)
+    ax.legend(frameon=False, fontsize=9, ncol=3, loc="lower right")
+    style(ax)
+    save(fig, "fig7_run_to_run", f"Every run at {n} rules: B1 varies more from run to run than B2",
+         f"One dot per run, black line = median, {pps:,} pps, run {run}.")
+
+
+# ---------------------------------------------------------------- main
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    rows = load(sys.argv[1:])
+    groups = group(rows)
+    summ = summary(groups)
+    b1b2, cost = comparisons(groups)
+
+    # main RQ2 data: folder with most rule sizes at 30 000 pps (else any rate)
+    sizes = defaultdict(set)
+    for s in summ:
+        sizes[(s["run"], s["pps"])].add(s["rules"])
+    main_run, main_pps = max(sizes, key=lambda k: (len(sizes[k]), k[1] == 30000))
+    fits = per_rule_cost(summ)
+
+    write_csv("summary.csv", summ)
+    write_csv("b1_vs_b2.csv", b1b2)
+    write_csv("rule_cost.csv", cost)
+    write_csv("per_rule_cost.csv", fits)
+
+    md = [f"# Results tables\n\nGenerated by `scripts/analyze.py` from: {', '.join(sorted({r['run'] for r in rows}))}.\n"]
+    md.append("\n## Per-packet time, forwarding and CPU\n\nns/packet = bpf_stats; mean ± 95% CI; IQR; CV.\n\n")
+    md.append(md_table(["run", "pps", "rules", "config", "position", "n", "ns/pkt", "± CI", "median", "IQR", "CV %",
+                        "fwd %", "CPU %", "MHz", "deep idle %"],
+              [[s["run"].replace("all_", ""), f"{s['pps']:,}", s["rules"], s["config"].upper(), s["position"], s["n"],
+                fmt(s.get("mean")), fmt(s.get("ci95")), fmt(s.get("median")), fmt(s.get("iqr")), fmt(s.get("cv_pct")),
+                fmt(s["fwd_pct"], 2), fmt(s["cpu_busy_pct"], 2), fmt(s["pkt_cpu_mhz"], 0), fmt(s["deep_idle_pct"])]
+               for s in summ]))
+    md.append("\n## RQ2: B2 vs B1\n\nDifference B2 - B1 in ns/packet, 95% CI (Welch), Welch t-test.\n\n")
+    md.append(md_table(["pps", "rules", "position", "B1", "B2", "B2 - B1", "95% CI", "reduction %", "p"],
+              [[f"{d['pps']:,}", d["rules"], d["position"], fmt(d["b1"]), fmt(d["b2"]), fmt(d["diff"]),
+                f"[{fmt(d['ci_lo'])}, {fmt(d['ci_hi'])}]", fmt(d["reduction_pct"]), f"{d['p']:.1e}"] for d in b1b2]))
+    md.append("\n## Cost of the rules alone (minus B0)\n\n")
+    md.append(md_table(["pps", "rules", "position", "B0", "B1 - B0", "B2 - B0", "rule cost saved %"],
+              [[f"{d['pps']:,}", d["rules"], d["position"], fmt(d["b0"]), f"{fmt(d['b1_rules'])} ± {fmt(d['b1_rules_ci'])}",
+                f"{fmt(d['b2_rules'])} ± {fmt(d['b2_rules_ci'])}", fmt(d["rule_cost_saved_pct"])] for d in cost]))
+    md.append("\n## Cost of one extra rule: (worst - best) / rules between them\n\n")
+    md.append(md_table(["run", "pps", "rules", "config", "ns per rule", "± 95% CI"],
+              [[f["run"].replace("all_", ""), f"{f['pps']:,}", f["rules"], f["config"].upper(), fmt(f["ns_per_rule"], 2),
+                fmt(f["ns_per_rule_ci"], 2)] for f in fits]))
+    bad = sum(s["wrong"] for s in summ); tc = sum(s["tcfail"] for s in summ)
+    md.append(f"\n{len(rows)} runs, {tc} tail-call failures, {bad} runs with an unexpected verdict.\n")
+    open(os.path.join(OUT, "tables.md"), "w").write("".join(md))
+    print("[analyze] summary.csv b1_vs_b2.csv rule_cost.csv per_rule_cost.csv tables.md")
+
+    fig_ns_vs_rules(summ, main_run, main_pps)
+    fig_saving(b1b2, main_run, main_pps)
+    fig_per_rule(fits, main_run, main_pps)
+    fig_rate(summ)
+    fig_variability(rows, main_run, main_pps)
+    print(f"[analyze] done -> {os.path.relpath(OUT, ROOT)}/")
+
+
+if __name__ == "__main__":
+    main()

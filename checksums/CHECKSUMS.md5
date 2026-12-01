@@ -1,5 +1,5 @@
 28143f632a0d7942ded9e178d678af81  Makefile
-3a8441dd20fd38f05288a91ce7759fd2  scripts/run.sh
+6bb8306c02a8e8333f8d596d3db01b40  scripts/run.sh
 9271377a636ec838f292acca91765c22  scripts/hwinfo.sh
 abdb7a7070091d84caab54c29ef0357d  scripts/sweep.sh
 687ecae59e496ee6a492532e17f33186  scripts/fwexp.sh
@@ -16,3 +16,5 @@ ff6b053cb49ef196717e7f561f3d1e44  src/rules/fw_rules_1000.h
 ab7e1f4fd59b41f56fed1b6a6a5876d9  rules/config_a_10.rules
 a2061adcc592bdd5975d6afee08bf55f  rules/config_a_100.rules
 2af427ae9bab09caa43fa5b9fbf44430  rules/config_a_1000.rules
+e0075a365589fa0bbabf7332ff812760  scripts/analyze.py
+d727c7a78adf19ff8632e20ea95ef239  scripts/srinika_ntas.sh

@@ -32,7 +32,7 @@ case "$CFG" in
     *) echo "config must be a, b0, b1, b2 or all"; exit 1 ;;
 esac
 
-OUT=$HOME/srinika/results/${CFG}_$(date +%Y%m%d_%H%M%S)
+OUT=$HOME/srinika/results/${CFG}_$(date +%Y%m%d_%H%M%S)${NTAS_TAG:+_$NTAS_TAG}   # NTAS: ..._exp<id>_run<id>
 mkdir -p "$OUT"
 LOG=$OUT/run.log
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
@@ -64,6 +64,7 @@ for PPS in $RATES; do
     done
 done
 } 2>&1 | tee "$LOG"
+if [ "${PIPESTATUS[0]}" != 0 ]; then echo "[run] stopped before measuring (see above)"; echo FAILURE; exit 1; fi
 
 # collect all rows into one CSV
 first=1
@@ -110,3 +111,13 @@ EOF
 echo "[run] done -> $OUT" | tee -a "$LOG"
 echo "      results.csv ($(($(wc -l < "$OUT/results.csv") - 1)) runs), summary.txt, run.log"
 cat "$OUT/summary.txt"
+
+# status line for NTAS (and for you): every planned run present and correct -> SUCCESS
+n_rates=$(wc -w <<<"$RATES"); n_sizes=$(wc -w <<<"$SIZES"); n_cfg=$(wc -w <<<"$CONFIGS")
+planned=$((REPS * n_cfg * 4 * n_sizes * n_rates)); got=$(($(wc -l < "$OUT/results.csv") - 1))
+echo "[run] $got of $planned planned runs in results.csv"
+if [ "$got" = "$planned" ] && grep -q ' 0 tail-call failures, 0 runs with an unexpected verdict' "$OUT/summary.txt"; then
+    echo SUCCESS
+else
+    echo "[run] missing runs or wrong verdicts -> check run.log"; echo FAILURE; exit 1
+fi
