@@ -36,7 +36,9 @@ case "$CFG" in a|b0|b1|b2) ;; *) echo "config must be a|b0|b1|b2"; exit 1 ;; esa
 
 lamb() { ssh -n -o BatchMode=yes "$LAMB" "cd $REPO && $*"; }   # -n: never read our stdin
 
-cleanup() { rc=$?; lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true; [ $rc -eq 0 ] || echo FAILURE; }
+FQ=$(mktemp); FQ_PID=
+cleanup() { rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; rm -f "$FQ"
+            lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true; [ $rc -eq 0 ] || echo FAILURE; }
 trap cleanup EXIT
 
 # 1. config
@@ -45,10 +47,15 @@ lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 
 # 2.-4. before / traffic / after
 before=$(lamb "sudo bash scripts/fw_stats.sh read")
+SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it
+lamb "sudo bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
 pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
+wait "$FQ_PID" || true; FQ_PID=
+fq=$(cat "$FQ")
 sleep 1                                      # let in-flight packets drain
 after=$(lamb "sudo bash scripts/fw_stats.sh read")
 echo "$pg"
+echo "$fq"
 
 get()  { grep -oP "(^| )$1=\K\S+" <<<"$2" || echo 0; }
 delta() { echo $(( $(get "$1" "$after") - $(get "$1" "$before") )); }
@@ -64,8 +71,8 @@ cpu_busy_pct=$(pct "$(delta cpu_busy)" "$cpu_total")      # all CPUs of casual-l
 cpu_sirq_pct=$(pct "$(delta cpu_sirq)" "$cpu_total")
 expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && echo drop || echo accept)
 
-header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus"
-line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$(delta fwd),$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after")"
+header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all"
+line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$(delta fwd),$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq")"
 
 mkdir -p "$(dirname "$RESULTS")"
 [ -f "$RESULTS" ] || echo "$header" > "$RESULTS"

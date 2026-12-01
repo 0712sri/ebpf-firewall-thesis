@@ -3,6 +3,7 @@
 #
 # Usage: sudo bash scripts/fw_stats.sh prep <dst_port>   # counter tracks <dst_port>, zeroed
 #        sudo bash scripts/fw_stats.sh read              # one line of key=value
+#        sudo bash scripts/fw_stats.sh freq <secs>       # CPU clock during the traffic
 #
 # read prints:
 #   run_ns  run_cnt   bpf_stats of the attached entry program (B0/B1/B2; 0 for A)
@@ -81,6 +82,36 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
         read -r cpu_busy cpu_sirq cpu_total < <(awk '/^cpu /{b=$2+$3+$4+$7+$8; print b, $8, b+$5+$6+$9}' /proc/stat)
         echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total"
         ;;
+    freq)
+        # Samples the CPU clock of every core 5x per second for <secs> (run it DURING
+        # the traffic), then reports the core that did the packet work (most softirq
+        # time in that window), its average clock and how much of the window it spent
+        # in a deep idle state (C-state >= 2). Read-only: changes nothing on the host.
+        SECS=${2:?seconds}
+        CPUS=$(ls -d /sys/devices/system/cpu/cpu[0-9]* | grep -oP 'cpu\K[0-9]+$' | sort -n)
+        sirq() { awk '/^cpu[0-9]/{print substr($1,4), $8}' /proc/stat; }
+        deep() { for c in $CPUS; do t=0
+                     for f in /sys/devices/system/cpu/cpu$c/cpuidle/state[2-9]/time; do
+                         [ -r "$f" ] && t=$((t + $(cat "$f"))); done
+                     echo "$c $t"; done; }
+        khz()  { cat "/sys/devices/system/cpu/cpu$1/cpufreq/scaling_cur_freq" 2>/dev/null || echo 0; }
+        declare -A s0 d0 sum
+        while read -r c v; do s0[$c]=$v; done < <(sirq)
+        while read -r c v; do d0[$c]=$v; done < <(deep)
+        t0=$(date +%s%N); n=0; end=$((t0 + SECS * 1000000000))
+        while [ "$(date +%s%N)" -lt "$end" ]; do
+            for c in $CPUS; do sum[$c]=$(( ${sum[$c]:-0} + $(khz "$c") )); done
+            n=$((n + 1)); sleep 0.2
+        done
+        t1=$(date +%s%N)
+        best=0; bsirq=-1
+        while read -r c v; do d=$((v - s0[$c])); [ "$d" -gt "$bsirq" ] && { bsirq=$d; best=$c; }; done < <(sirq)
+        while read -r c v; do [ "$c" = "$best" ] && deep_us=$((v - d0[$c])); done < <(deep)
+        all=$(for c in $CPUS; do printf 'cpu%s:%s/' "$c" $(( sum[$c] / n / 1000 )); done)
+        echo "pkt_cpu=$best pkt_cpu_mhz=$(( sum[$best] / n / 1000 ))" \
+             "deep_idle_pct=$(awk -v u="${deep_us:-0}" -v w=$(( (t1 - t0) / 1000 )) 'BEGIN{printf "%.1f", 100*u/w}')" \
+             "mhz_all=${all%/}"
+        ;;
     *)
-        echo "Usage: $0 prep <port> | read"; exit 1 ;;
+        echo "Usage: $0 prep <port> | read | freq <secs>"; exit 1 ;;
 esac

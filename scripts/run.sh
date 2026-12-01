@@ -6,8 +6,9 @@
 #   bash scripts/run.sh all                   # A, B0, B1, B2 mixed (recommended for final data)
 #   bash scripts/run.sh b1 3 "100"            # quick: 3 reps, only 100 rules
 #   bash scripts/run.sh all 5 "10" 140000     # high rate (near the 100 Mbit line rate)
+#   bash scripts/run.sh all 3 "1000" "60000 90000 120000"   # rate sweep: several rates, one folder
 #
-# Each run of a config takes ~13 s (10 s traffic). One config with the defaults:
+# Each run takes ~15 s (10 s traffic). One config with the defaults:
 # 3 sizes x 4 positions x 15 reps = 180 runs = ~40 min; "all" = ~2.6 h. Use tmux.
 #
 # Output: ~/srinika/results/<config>_<date_time>/
@@ -21,11 +22,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export HOME=${HOME:-/home/ubuntu}
 
-CFG=${1:?usage: run.sh <a|b0|b1|b2|all> [reps] [\"rule sizes\"] [pps]}
+CFG=${1:?usage: run.sh <a|b0|b1|b2|all> [reps] [\"rule sizes\"] [\"pps ...\"]}
 REPS=${2:-15}
 SIZES=${3:-"10 100 1000"}
-PPS=${4:-30000}
-COUNT=$((PPS * 10))                      # 10 s of traffic per run
+RATES=${4:-30000}                        # one rate or several: "60000 90000 120000"
 case "$CFG" in
     all) CONFIGS="a b0 b1 b2" ;;
     a|b0|b1|b2) CONFIGS=$CFG ;;
@@ -38,7 +38,7 @@ LOG=$OUT/run.log
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
 
 {
-echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$PPS  packets/run=$COUNT"
+echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)"
 echo "[run] repo $(git rev-parse --short HEAD 2>/dev/null) on $(hostname), started $(date)"
 
 # preflight: casual-lamb has the same code and built objects for every size, nothing active
@@ -58,8 +58,10 @@ bash scripts/hwinfo.sh > "$OUT/hwinfo_apt-kitten.txt" 2>&1
 echo "[run] hardware info saved (hwinfo_casual-lamb.txt, hwinfo_apt-kitten.txt)"
 
 # the measurements: one sweep per rule size, configs and positions shuffled per rep
-for n in $SIZES; do
-    RESULTS_DIR=$OUT bash scripts/sweep.sh "$REPS" "$PPS" "$COUNT" "$CONFIGS" "best middle worst miss" "$n"
+for PPS in $RATES; do
+    for n in $SIZES; do
+        RESULTS_DIR=$OUT bash scripts/sweep.sh "$REPS" "$PPS" "$((PPS * 10))" "$CONFIGS" "best middle worst miss" "$n"
+    done
 done
 } 2>&1 | tee "$LOG"
 
@@ -82,9 +84,12 @@ T95 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 
 def ci(v):
     if len(v) < 2: return 0.0
     return T95.get(len(v) - 1, 1.96) * st.stdev(v) / math.sqrt(len(v))
-print(f"{'rules':>5} {'cfg':>3} {'position':>8} {'n':>3} {'ns/pkt (mean ± 95% CI)':>24} {'median':>7} "
-      f"{'fwd/sent %':>10} {'cpu busy %':>10}")
-key = lambda r: (int(r['rules']), r['config'], ['best', 'middle', 'worst', 'miss'].index(r['position']))
+print(f"{'pps':>6} {'rules':>5} {'cfg':>3} {'position':>8} {'n':>3} {'ns/pkt (mean ± 95% CI)':>24} {'median':>7} "
+      f"{'fwd/sent %':>10} {'cpu busy %':>10} {'pkt-cpu MHz':>11} {'deep idle %':>11}")
+key = lambda r: (int(r['pps']), int(r['rules']), r['config'], ['best', 'middle', 'worst', 'miss'].index(r['position']))
+def avg(g, col):
+    v = [float(r[col]) for r in g if r.get(col) not in (None, '', '0')]
+    return f"{st.mean(v):.0f}" if col == 'pkt_cpu_mhz' and v else (f"{st.mean(v):.1f}" if v else "-")
 groups = {}
 for r in rows:
     groups.setdefault(key(r), []).append(r)
@@ -95,7 +100,8 @@ for k in sorted(groups):
     cpu = st.mean(float(r['cpu_busy_pct']) for r in g if r['cpu_busy_pct'])
     nss = f"{st.mean(ns):8.1f} ± {ci(ns):5.1f}" if ns else "-"
     med = f"{st.median(ns):7.1f}" if ns else "-"
-    print(f"{k[0]:>5} {k[1]:>3} {g[0]['position']:>8} {len(g):>3} {nss:>24} {med:>7} {fwd:>10.2f} {cpu:>10.2f}")
+    print(f"{k[0]:>6} {k[1]:>5} {k[2]:>3} {g[0]['position']:>8} {len(g):>3} {nss:>24} {med:>7} {fwd:>10.2f} {cpu:>10.2f} "
+          f"{avg(g, 'pkt_cpu_mhz'):>11} {avg(g, 'deep_idle_pct'):>11}")
 bad = [r for r in rows if (r['expected'] == 'drop') != (int(r['fwd']) == 0)]
 print(f"\n{len(rows)} runs, {sum(int(r['tcfail'] or 0) for r in rows)} tail-call failures, "
       f"{len(bad)} runs with an unexpected verdict (forwarded on miss / nothing forwarded on accept)")
