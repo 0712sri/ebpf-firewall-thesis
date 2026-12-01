@@ -47,8 +47,9 @@ lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 
 # 2.-4. before / traffic / after
 before=$(lamb "sudo bash scripts/fw_stats.sh read")
-SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it
-lamb "sudo bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
+SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it, on CPU 0
+                                             # (packets are processed on CPU 3, see the cpus column)
+lamb "sudo taskset -c 0 bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
 pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
 wait "$FQ_PID" || true; FQ_PID=
 fq=$(cat "$FQ")

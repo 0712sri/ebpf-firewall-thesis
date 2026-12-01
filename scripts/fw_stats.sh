@@ -83,33 +83,39 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
         echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total"
         ;;
     freq)
-        # Samples the CPU clock of every core 5x per second for <secs> (run it DURING
+        # Samples the CPU clock of every core 2x per second for <secs> (run it DURING
         # the traffic), then reports the core that did the packet work (most softirq
         # time in that window), its average clock and how much of the window it spent
         # in a deep idle state (C-state >= 2). Read-only: changes nothing on the host.
+        # Kept light on purpose (bash builtins only in the loop, no new processes) and
+        # pinned to CPU 0 by fwexp.sh, so it does not disturb the core it measures.
         SECS=${2:?seconds}
         CPUS=$(ls -d /sys/devices/system/cpu/cpu[0-9]* | grep -oP 'cpu\K[0-9]+$' | sort -n)
         sirq() { awk '/^cpu[0-9]/{print substr($1,4), $8}' /proc/stat; }
         deep() { for c in $CPUS; do t=0
                      for f in /sys/devices/system/cpu/cpu$c/cpuidle/state[2-9]/time; do
-                         [ -r "$f" ] && t=$((t + $(cat "$f"))); done
+                         [ -r "$f" ] && { read -r v < "$f"; t=$((t + v)); }; done
                      echo "$c $t"; done; }
-        khz()  { cat "/sys/devices/system/cpu/cpu$1/cpufreq/scaling_cur_freq" 2>/dev/null || echo 0; }
+        now_us() { local t=${EPOCHREALTIME/[.,]/}; echo "$t"; }
         declare -A s0 d0 sum
         while read -r c v; do s0[$c]=$v; done < <(sirq)
         while read -r c v; do d0[$c]=$v; done < <(deep)
-        t0=$(date +%s%N); n=0; end=$((t0 + SECS * 1000000000))
-        while [ "$(date +%s%N)" -lt "$end" ]; do
-            for c in $CPUS; do sum[$c]=$(( ${sum[$c]:-0} + $(khz "$c") )); done
-            n=$((n + 1)); sleep 0.2
+        exec {SLP}<> <(:)                                     # an fd that never has data: read -t on it = sleep
+        t0=$(now_us); n=0; end=$((t0 + SECS * 1000000))
+        while [ "${EPOCHREALTIME/[.,]/}" -lt "$end" ]; do
+            for c in $CPUS; do
+                v=0; read -r v 2>/dev/null < "/sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq" || v=0
+                sum[$c]=$(( ${sum[$c]:-0} + v ))
+            done
+            n=$((n + 1)); read -r -t 0.5 -u "$SLP" || true       # sleep 0.5 s without a new process
         done
-        t1=$(date +%s%N)
+        t1=$(now_us)
         best=0; bsirq=-1
         while read -r c v; do d=$((v - s0[$c])); [ "$d" -gt "$bsirq" ] && { bsirq=$d; best=$c; }; done < <(sirq)
         while read -r c v; do [ "$c" = "$best" ] && deep_us=$((v - d0[$c])); done < <(deep)
         all=$(for c in $CPUS; do printf 'cpu%s:%s/' "$c" $(( sum[$c] / n / 1000 )); done)
         echo "pkt_cpu=$best pkt_cpu_mhz=$(( sum[$best] / n / 1000 ))" \
-             "deep_idle_pct=$(awk -v u="${deep_us:-0}" -v w=$(( (t1 - t0) / 1000 )) 'BEGIN{printf "%.1f", 100*u/w}')" \
+             "deep_idle_pct=$(awk -v u="${deep_us:-0}" -v w=$(( t1 - t0 )) 'BEGIN{printf "%.1f", 100*u/w}')" \
              "mhz_all=${all%/}"
         ;;
     *)
