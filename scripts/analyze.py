@@ -64,6 +64,9 @@ def load(paths):
             for c in ("cpu_busy_pct", "cpu_softirq_pct", "pkt_cpu_mhz", "deep_idle_pct"):
                 v = r.get(c)
                 r[c] = float(v) if v not in (None, "", "0") else None
+            # cycles = ns x GHz, with the average clock of the packet core during this run (an estimate:
+            # the clock is sampled 2x/s, not counted by hardware)
+            r["cycles"] = r["ns"] * r["pkt_cpu_mhz"] / 1000 if r["ns"] is not None and r["pkt_cpu_mhz"] else None
             rows.append(r)
     if not rows:
         sys.exit("no results.csv found")
@@ -119,6 +122,9 @@ def summary(groups):
                  fwd_pct=100 * sum(r["fwd"] for r in g) / max(1, sum(r["sent"] for r in g)),
                  cpu_busy_pct=avg(g, "cpu_busy_pct"), cpu_softirq_pct=avg(g, "cpu_softirq_pct"),
                  pkt_cpu_mhz=avg(g, "pkt_cpu_mhz"), deep_idle_pct=avg(g, "deep_idle_pct"),
+                 cycles=avg(g, "cycles"),
+                 cycles_ci=ci95([r["cycles"] for r in g if r["cycles"] is not None])
+                 if sum(r["cycles"] is not None for r in g) > 1 else None,
                  tcfail=sum(int(r["tcfail"] or 0) for r in g),
                  wrong=sum((r["expected"] == "drop") != (r["fwd"] == 0) for r in g))
         out.append(d)
@@ -135,8 +141,12 @@ def comparisons(groups):
         base = dict(run=run, pps=pps, rules=n, position=pos)
         if len(b1) > 1 and len(b2) > 1:
             w = welch(b1, b2)
+            cy = lambda c: [r["cycles"] for r in groups.get((run, pps, n, c, pos), []) if r["cycles"] is not None]
+            c1, c2 = cy("b1"), cy("b2")
             b1b2.append(dict(base, b1=st.mean(b1), b2=st.mean(b2), diff=w["diff"], ci_lo=w["lo"], ci_hi=w["hi"],
-                             reduction_pct=-100 * w["diff"] / st.mean(b1), t=w["t"], p=w["p"]))
+                             reduction_pct=-100 * w["diff"] / st.mean(b1), t=w["t"], p=w["p"],
+                             b1_cycles=st.mean(c1) if c1 else None, b2_cycles=st.mean(c2) if c2 else None,
+                             reduction_cycles_pct=100 * (st.mean(c1) - st.mean(c2)) / st.mean(c1) if c1 and c2 else None))
         if len(b0) > 1 and len(b1) > 1 and len(b2) > 1:
             c1, c2 = st.mean(b1) - st.mean(b0), st.mean(b2) - st.mean(b0)
             e = lambda x: stats.t.ppf(0.975, len(x) - 1) ** 2 * st.variance(x) / len(x)
@@ -334,25 +344,34 @@ def fig_rate(summ):
     save(fig, "fig5_cpu_vs_rate", "CPU use rises with rate until the packet core is full",
          f"1000 rules, /proc/stat (user+nice+system+irq+softirq), {src}. All test packets are processed on one core.")
 
-    # 6: clock of the packet core and B0 time vs rate (two panels, no second axis)
+    # 6: clock of the packet core, ns/packet and cycles/packet vs rate (three panels, no second axis)
     if not any(s.get("pkt_cpu_mhz") for s in S):
         print("[analyze] no clock data yet: no fig6")
         return
-    fig, axs = plt.subplots(1, 2, figsize=(10, 3.6))
-    for c in CFG:
-        x, y = series(c, "worst", "pkt_cpu_mhz")
-        axs[0].plot(x, y, color=COL[c], marker="o", ms=5, lw=2)
-    x, y = series("b0", "worst", "mean")
-    axs[1].plot(x, y, color=COL["b0"], marker="o", ms=5, lw=2)
-    axs[0].set_ylabel("clock of the packet core, MHz", fontsize=9, color=INK2)
-    axs[1].set_ylabel("B0 ns per packet", fontsize=9, color=INK2)
-    axs[1].set_ylim(bottom=0)
-    for ax, t in zip(axs, ["clock speed (worst position)", "empty program B0: same work, different time"]):
+    fig, axs = plt.subplots(1, 3, figsize=(13, 3.8))
+    for c in ("a", "b0", "b1", "b2"):
+        for pos, ls in (("worst", "-"), ("miss", ":")):
+            x, y = series(c, pos, "pkt_cpu_mhz")
+            axs[0].plot(x, y, color=COL[c], marker="o", ms=4, lw=2, ls=ls)
+    for c in ("b1", "b2"):
+        for pos, ls in (("worst", "-"), ("miss", ":")):
+            for ax, col in ((axs[1], "mean"), (axs[2], "cycles")):
+                x, y = series(c, pos, col)
+                ax.plot(x, y, color=COL[c], marker="o", ms=4, lw=2, ls=ls)
+    axs[0].set_ylabel("MHz", fontsize=9, color=INK2)
+    axs[1].set_ylabel("ns per packet", fontsize=9, color=INK2)
+    axs[2].set_ylabel("cycles per packet (ns x GHz)", fontsize=9, color=INK2)
+    for ax, t in zip(axs, ["clock of the packet core", "time per packet changes with the clock",
+                           "cycles per packet: miss = worst"]):
         ax.set_xlabel("offered rate, 1000 packets/s", fontsize=9, color=INK2)
+        ax.set_ylim(bottom=0)
         style(ax, t)
-    legend(fig, CFG)
-    save(fig, "fig6_clock_vs_rate", "At low rates the packet core slows down, so the same work takes longer",
-         f"1000 rules, scaling_cur_freq sampled 2x/s during the traffic, {src}.")
+    h = [plt.Line2D([], [], color=COL[c], lw=2) for c in CFG] + \
+        [plt.Line2D([], [], color=INK2, lw=2, ls="-"), plt.Line2D([], [], color=INK2, lw=2, ls=":")]
+    fig.legend(h, [NAME[c] for c in CFG] + ["worst (last rule)", "miss (no rule)"], loc="upper right",
+               ncol=6, frameon=False, fontsize=8, bbox_to_anchor=(1, 0.95))
+    save(fig, "fig6_clock_vs_rate", "The packet core speeds up with load; in cycles, a miss costs the same as the last rule",
+         f"1000 rules, scaling_cur_freq sampled 2x/s during the traffic, {src}. Cycles are an estimate (average clock).")
 
 
 def fig_variability(rows, run, pps, n=10):
@@ -400,15 +419,18 @@ def main():
     md = [f"# Results tables\n\nGenerated by `scripts/analyze.py` from: {', '.join(sorted({r['run'] for r in rows}))}.\n"]
     md.append("\n## Per-packet time, forwarding and CPU\n\nns/packet = bpf_stats; mean ± 95% CI; IQR; CV.\n\n")
     md.append(md_table(["run", "pps", "rules", "config", "position", "n", "ns/pkt", "± CI", "median", "IQR", "CV %",
-                        "fwd %", "CPU %", "MHz", "deep idle %"],
+                        "fwd %", "CPU %", "MHz", "deep idle %", "cycles/pkt"],
               [[s["run"].replace("all_", ""), f"{s['pps']:,}", s["rules"], s["config"].upper(), s["position"], s["n"],
                 fmt(s.get("mean")), fmt(s.get("ci95")), fmt(s.get("median")), fmt(s.get("iqr")), fmt(s.get("cv_pct")),
-                fmt(s["fwd_pct"], 2), fmt(s["cpu_busy_pct"], 2), fmt(s["pkt_cpu_mhz"], 0), fmt(s["deep_idle_pct"])]
+                fmt(s["fwd_pct"], 2), fmt(s["cpu_busy_pct"], 2), fmt(s["pkt_cpu_mhz"], 0), fmt(s["deep_idle_pct"]),
+                fmt(s["cycles"], 0)]
                for s in summ]))
     md.append("\n## RQ2: B2 vs B1\n\nDifference B2 - B1 in ns/packet, 95% CI (Welch), Welch t-test.\n\n")
-    md.append(md_table(["pps", "rules", "position", "B1", "B2", "B2 - B1", "95% CI", "reduction %", "p"],
+    md.append(md_table(["pps", "rules", "position", "B1 ns", "B2 ns", "B2 - B1", "95% CI", "reduction %", "p",
+                        "B1 cycles", "B2 cycles", "reduction % (cycles)"],
               [[f"{d['pps']:,}", d["rules"], d["position"], fmt(d["b1"]), fmt(d["b2"]), fmt(d["diff"]),
-                f"[{fmt(d['ci_lo'])}, {fmt(d['ci_hi'])}]", fmt(d["reduction_pct"]), f"{d['p']:.1e}"] for d in b1b2]))
+                f"[{fmt(d['ci_lo'])}, {fmt(d['ci_hi'])}]", fmt(d["reduction_pct"]), f"{d['p']:.1e}",
+                fmt(d["b1_cycles"], 0), fmt(d["b2_cycles"], 0), fmt(d["reduction_cycles_pct"])] for d in b1b2]))
     md.append("\n## Cost of the rules alone (minus B0)\n\n")
     md.append(md_table(["pps", "rules", "position", "B0", "B1 - B0", "B2 - B0", "rule cost saved %"],
               [[f"{d['pps']:,}", d["rules"], d["position"], fmt(d["b0"]), f"{fmt(d['b1_rules'])} ± {fmt(d['b1_rules_ci'])}",
