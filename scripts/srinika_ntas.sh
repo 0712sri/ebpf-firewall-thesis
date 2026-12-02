@@ -9,6 +9,8 @@
 #
 #   Lists with commas, no quotes (NTAS cannot take quotes inside the command):
 #   e.g.  srinika_ntas.sh run all 1 10                       quick check, 16 runs, ~5 min
+#         srinika_ntas.sh TRACE_NFT=1 run all 1 10,100,1000  with the netfilter timer for A
+#         srinika_ntas.sh PKT_SIZES=64,imix run all 1 10,100,1000 20000   64 B and IMIX
 #         srinika_ntas.sh run all 3 1000 30000,60000,90000,120000,140000   rate sweep, ~1 h
 #         srinika_ntas.sh b2 worst 30000 300000 64 1000      one run, 10 s
 #
@@ -27,6 +29,17 @@ export HOME=/home/ubuntu
 cd "$REPO" || { echo "no repo at $REPO"; echo FAILURE; exit 1; }
 LOG=/tmp/srinika_ntas_$(date +%Y%m%d_%H%M%S).log
 echo "[ntas] exp=${EXPID:-?} run=${RUNID:-?} key=${KEYID:-?} repo=$(git rev-parse --short HEAD) args: $*" | tee "$LOG"
+
+# Optional switches first, as KEY=VALUE (sudo drops environment variables, so NTAS passes them here):
+#   TRACE_NFT=1        also time iptables (netfilter timer)
+#   PKT_SIZES=64,imix  64-byte and IMIX packets, interleaved
+#   DURATION=2         seconds of traffic per run (default 10; shorter = smaller traces)
+#   e.g. srinika_ntas.sh TRACE_NFT=1 run all 1 10,100,1000
+while [[ "${1:-}" =~ ^(TRACE_NFT|PKT_SIZES|DURATION)=([A-Za-z0-9,]+)$ ]]; do
+    export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]//,/ }"
+    echo "[ntas] ${BASH_REMATCH[1]}=${BASH_REMATCH[2]}" | tee -a "$LOG"
+    shift
+done
 
 if [ "${1:-}" = run ]; then
     shift

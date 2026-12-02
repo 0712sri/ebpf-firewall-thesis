@@ -28,6 +28,7 @@ CFG=${1:?usage: run.sh <a|b0|b1|b2|all> [reps] [\"rule sizes\"] [\"pps ...\"]}
 REPS=${2:-15}
 SIZES=${3:-"10 100 1000"}; SIZES=${SIZES//,/ }      # "100 1000" or 100,1000 (NTAS: no quotes)
 RATES=${4:-30000}; RATES=${RATES//,/ }   # one rate or several: "60000 90000" or 60000,90000
+DURATION=${DURATION:-10}                 # seconds of traffic per run (DURATION=2 for traced NTAS runs: smaller traces)
 case "$CFG" in
     all) CONFIGS="a b0 b1 b2" ;;
     a|b0|b1|b2) CONFIGS=$CFG ;;
@@ -41,7 +42,7 @@ LOG=$OUT/run.log
 LAMB=ubuntu@casual-lamb.maasint.cl.bth.se
 
 {
-echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (10 s of traffic per run)  netfilter timer=${TRACE_NFT:-0}  packet sizes=${PKT_SIZES:-64}"
+echo "[run] config=$CFG ($CONFIGS)  sizes=$SIZES  reps=$REPS  pps=$RATES  (${DURATION} s of traffic per run)  netfilter timer=${TRACE_NFT:-0}  packet sizes=${PKT_SIZES:-64}"
 echo "[run] repo $(git rev-parse --short HEAD 2>/dev/null) on $(hostname), started $(date)"
 
 # preflight: casual-lamb has the same code and built objects for every size, nothing active
@@ -63,7 +64,7 @@ echo "[run] hardware info saved (hwinfo_casual-lamb.txt, hwinfo_apt-kitten.txt)"
 # the measurements: one sweep per rule size, configs and positions shuffled per rep
 for PPS in $RATES; do
     for n in $SIZES; do
-        RESULTS_DIR=$OUT bash scripts/sweep.sh "$REPS" "$PPS" "$((PPS * 10))" "$CONFIGS" "best middle worst miss" "$n"
+        RESULTS_DIR=$OUT bash scripts/sweep.sh "$REPS" "$PPS" "$((PPS * DURATION))" "$CONFIGS" "best middle worst miss" "$n"
     done
 done
 } 2>&1 | tee "$LOG"
@@ -115,7 +116,7 @@ echo "[run] done -> $OUT" | tee -a "$LOG"
 echo "      results.csv ($(($(wc -l < "$OUT/results.csv") - 1)) runs), summary.txt, run.log"
 cat "$OUT/summary.txt"
 
-# status line for NTAS (and for you): every planned run present and correct -> SUCCESS
+# status line for NTAS (and for ME): every planned run present and correct -> SUCCESS
 n_rates=$(wc -w <<<"$RATES"); n_sizes=$(wc -w <<<"$SIZES"); n_cfg=$(wc -w <<<"$CONFIGS")
 n_pkt=$(wc -w <<<"${PKT_SIZES:-64}")
 planned=$((REPS * n_cfg * 4 * n_sizes * n_rates * n_pkt)); got=$(($(wc -l < "$OUT/results.csv") - 1))
