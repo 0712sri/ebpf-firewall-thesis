@@ -1,0 +1,95 @@
+[run] config=all (a b0 b1 b2)  sizes=1000  reps=1  pps=30000 60000 90000 120000 140000  (10 s of traffic per run)  netfilter timer=0  packet sizes=64
+[run] repo c3414f3 on apt-kitten, started Wed Dec  2 16:42:34 UTC 2026
+[run] preflight OK (both on c3414f3, objects for: 1000)
+[run] hardware info saved (hwinfo_casual-lamb.txt, hwinfo_apt-kitten.txt)
+[sweep] 16 runs: 1 reps x 16 pairs, 1000 rules, 30000 pps, 300000 pkts -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_164236_n1000.csv
+[1/16] rep 1  a miss 64  ok
+[2/16] rep 1  b0 miss 64  ok
+[3/16] rep 1  a middle 64  ok
+[4/16] rep 1  b2 miss 64  ok
+[5/16] rep 1  b2 best 64  ok
+[6/16] rep 1  b0 middle 64  ok
+[7/16] rep 1  a best 64  ok
+[8/16] rep 1  b1 best 64  ok
+[9/16] rep 1  b1 worst 64  ok
+[10/16] rep 1  b0 best 64  ok
+[11/16] rep 1  b0 worst 64  ok
+[12/16] rep 1  b2 middle 64  ok
+[13/16] rep 1  b2 worst 64  ok
+[14/16] rep 1  b1 miss 64  ok
+[15/16] rep 1  a worst 64  ok
+[16/16] rep 1  b1 middle 64  ok
+[sweep] done: 16/16 ok -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_164236_n1000.csv
+[sweep] 16 runs: 1 reps x 16 pairs, 1000 rules, 60000 pps, 600000 pkts -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_164623_n1000.csv
+[1/16] rep 1  b2 middle 64  ok
+[2/16] rep 1  b2 worst 64  ok
+[3/16] rep 1  b2 best 64  ok
+[4/16] rep 1  b1 miss 64  ok
+[5/16] rep 1  b1 worst 64  ok
+[6/16] rep 1  b0 best 64  ok
+[7/16] rep 1  a worst 64  ok
+[8/16] rep 1  b2 miss 64  ok
+[9/16] rep 1  b0 worst 64  ok
+[10/16] rep 1  a middle 64  ok
+[11/16] rep 1  b0 miss 64  ok
+[12/16] rep 1  a miss 64  ok
+[13/16] rep 1  b1 middle 64  ok
+[14/16] rep 1  b0 middle 64  ok
+[15/16] rep 1  b1 best 64  ok
+[16/16] rep 1  a best 64  ok
+[sweep] done: 16/16 ok -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_164623_n1000.csv
+[sweep] 16 runs: 1 reps x 16 pairs, 1000 rules, 90000 pps, 900000 pkts -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165009_n1000.csv
+[1/16] rep 1  b2 best 64  ok
+[2/16] rep 1  a middle 64  ok
+[3/16] rep 1  a miss 64  ok
+[4/16] rep 1  b0 best 64  ok
+[5/16] rep 1  b0 worst 64  ok
+[6/16] rep 1  b1 miss 64  ok
+[7/16] rep 1  b0 miss 64  ok
+[8/16] rep 1  a best 64  ok
+[9/16] rep 1  b2 middle 64  ok
+[10/16] rep 1  b1 middle 64  ok
+[11/16] rep 1  b2 worst 64  ok
+[12/16] rep 1  b1 best 64  ok
+[13/16] rep 1  a worst 64  ok
+[14/16] rep 1  b0 middle 64  ok
+[15/16] rep 1  b1 worst 64  ok
+[16/16] rep 1  b2 miss 64  ok
+[sweep] done: 16/16 ok -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165009_n1000.csv
+[sweep] 16 runs: 1 reps x 16 pairs, 1000 rules, 120000 pps, 1200000 pkts -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165356_n1000.csv
+[1/16] rep 1  b2 middle 64  ok
+[2/16] rep 1  b1 miss 64  ok
+[3/16] rep 1  a middle 64  ok
+[4/16] rep 1  b1 worst 64  ok
+[5/16] rep 1  b0 worst 64  ok
+[6/16] rep 1  b0 miss 64  ok
+[7/16] rep 1  b1 middle 64  ok
+[8/16] rep 1  b2 worst 64  ok
+[9/16] rep 1  a worst 64  ok
+[10/16] rep 1  b2 best 64  ok
+[11/16] rep 1  b0 best 64  ok
+[12/16] rep 1  a miss 64  ok
+[13/16] rep 1  b1 best 64  ok
+[14/16] rep 1  b2 miss 64  ok
+[15/16] rep 1  a best 64  ok
+[16/16] rep 1  b0 middle 64  ok
+[sweep] done: 16/16 ok -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165356_n1000.csv
+[sweep] 16 runs: 1 reps x 16 pairs, 1000 rules, 140000 pps, 1400000 pkts -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165743_n1000.csv
+[1/16] rep 1  b1 best 64  ok
+[2/16] rep 1  a worst 64  ok
+[3/16] rep 1  b2 worst 64  ok
+[4/16] rep 1  b1 worst 64  ok
+[5/16] rep 1  b1 miss 64  ok
+[6/16] rep 1  a middle 64  ok
+[7/16] rep 1  b2 best 64  ok
+[8/16] rep 1  b0 best 64  ok
+[9/16] rep 1  a miss 64  ok
+[10/16] rep 1  a best 64  ok
+[11/16] rep 1  b2 middle 64  ok
+[12/16] rep 1  b0 middle 64  ok
+[13/16] rep 1  b1 middle 64  ok
+[14/16] rep 1  b0 worst 64  ok
+[15/16] rep 1  b0 miss 64  ok
+[16/16] rep 1  b2 miss 64  ok
+[sweep] done: 16/16 ok -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx/sweep_20261202_165743_n1000.csv
+[run] done -> /home/ubuntu/srinika/results/all_20261202_164234_expx_runx

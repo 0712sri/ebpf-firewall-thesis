@@ -15,7 +15,8 @@ Output: bench/testbed/analysis/
     rule_cost.csv      B1 and B2 minus the empty program B0 (the cost of the rules alone)
     per_rule_cost.csv  ns per extra rule, per rule-set size: (worst - best) / rules between
     tables.md          the same tables, ready to paste
-    fig*.png / .pdf    the figures (PDF for the thesis, PNG to look at)
+    fig*.png / .pdf    the figures (PDF for the thesis, PNG to look at); fig8 = per-packet delay from
+                       the NTAS traces (bench/testbed/ntas_delays_*.csv, made by trace_delay.py)
 
 Which data goes where:
     RQ2 figures (1, 2, 3, 7): the run folder with the most rule sizes at 30 000 pps
@@ -418,6 +419,39 @@ def fig_variability(rows, run, pps, n=10):
          f"One dot per run, black line = median, {pps:,} pps, run {run}.")
 
 
+def fig_delay():
+    """Per-packet delay through casual-lamb from NTAS traces (scripts/trace_delay.py on the bastion)."""
+    files = sorted(glob.glob(os.path.join(ROOT, "bench", "testbed", "ntas_delays_*.csv")))
+    if not files:
+        return None
+    D = [r for f in files for r in csv.DictReader(open(f))]
+    sizes = sorted({int(r["rules"]) for r in D})
+    cfgs = [c for c in CFG if any(r["config"] == c for r in D)]
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.8), sharey=False)
+    for ax, col, t in ((axs[0], "median_us", "median"), (axs[1], "p99_us", "99th percentile")):
+        w = 0.8 / len(cfgs)
+        for i, c in enumerate(cfgs):
+            for j, n in enumerate(sizes):
+                r = next((r for r in D if r["config"] == c and int(r["rules"]) == n), None)
+                if not r:
+                    continue
+                x = j - 0.4 + w * (i + 0.5)
+                v = float(r[col])
+                ax.scatter(x, v, s=55, color=COL[c], zorder=3)
+                ax.text(x, v * 1.12, f"{v:,.0f}", ha="center", fontsize=7.5, color=INK)
+        ax.set_yscale("log")
+        ax.set_xlim(-0.5, len(sizes) - 0.5)
+        lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi * 1.6)
+        ax.set_xticks(range(len(sizes))); ax.set_xticklabels([f"{n} rules" for n in sizes])
+        ax.set_ylabel("delay through casual-lamb, \u00b5s (log)", fontsize=9, color=INK2)
+        style(ax, t)
+    legend(fig, cfgs)
+    save(fig, "fig8_delay", "Per-packet delay is the same up to 100 rules; at 1000 rules B2 cuts B1's tail by two thirds",
+         "NTAS traces 40877-40888: time out (d00, VLAN 3154) - time in (d01, VLAN 3155) per packet, matched by pktgen "
+         "sequence number; last rule, 30 000 pps, 60 000 packets each.")
+    return D
+
+
 # ---------------------------------------------------------------- main
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -477,6 +511,14 @@ def main():
                     fmt(100 * (b["mean"] - a["mean"]) / a["mean"]) if a["mean"] and b["mean"] else "-",
                     fmt(a["fwd_pct"], 2), fmt(b["fwd_pct"], 2), fmt(a["cpu_busy_pct"], 2), fmt(b["cpu_busy_pct"], 2)]
                    for a, b in pairs]))
+    for f in sorted(glob.glob(os.path.join(ROOT, "bench", "testbed", "ntas_delays_*.csv"))):
+        D = list(csv.DictReader(open(f)))
+        md.append(f"\n## Per-packet delay through the firewall ({os.path.basename(f)})\n\n"
+                  "From NTAS traces: time out of casual-lamb (d00, VLAN 3154) minus time in (d01, VLAN 3155), "
+                  "each packet matched by pktgen's sequence number; microseconds.\n\n")
+        md.append(md_table(["exp", "config", "rules", "position", "matched", "min", "median", "mean", "p99", "max"],
+                  [[r["exp"], r["config"].upper(), r["rules"], r["position"], r["matched"], r["min_us"], r["median_us"],
+                    r["mean_us"], r["p99_us"], r["max_us"]] for r in D]))
     for f in sorted(glob.glob(os.path.join(ROOT, "bench", "testbed", "prog_info_*.csv")))[-1:]:
         P = list(csv.DictReader(open(f)))
         md.append(f"\n## Program size and load time ({os.path.basename(f)})\n\n"
@@ -504,6 +546,7 @@ def main():
     fig_per_rule(fits, main_run, main_pps)
     fig_rate(summ)
     fig_variability(rows, main_run, main_pps)
+    fig_delay()
     print(f"[analyze] done -> {os.path.relpath(OUT, ROOT)}/")
 
 

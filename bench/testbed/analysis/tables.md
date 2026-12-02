@@ -578,6 +578,25 @@ The firewall reads only the headers, so per-packet time should not depend on fra
 | 20,000 | 1000 | B2 | worst | 6,005.9 | 6,121.5 | 1.9 | 99.99 | 99.98 | 3.52 | 3.62 |
 | 20,000 | 1000 | B2 | miss | 6,449.5 | 6,326.9 | -1.9 | 0.00 | 0.00 | 2.78 | 2.85 |
 
+## Per-packet delay through the firewall (ntas_delays_20261202.csv)
+
+From NTAS traces: time out of casual-lamb (d00, VLAN 3154) minus time in (d01, VLAN 3155), each packet matched by pktgen's sequence number; microseconds.
+
+| exp | config | rules | position | matched | min | median | mean | p99 | max |
+|---|---|---|---|---|---|---|---|---|---|
+| 40877 | A | 10 | worst | 60000 | 50.187 | 192.881 | 202.645 | 348.270 | 1006.961 |
+| 40878 | B0 | 10 | worst | 60000 | 60.737 | 194.907 | 203.326 | 344.694 | 693.321 |
+| 40879 | B1 | 10 | worst | 60000 | 64.194 | 196.099 | 204.021 | 344.753 | 458.538 |
+| 40880 | B2 | 10 | worst | 60000 | 60.975 | 195.325 | 203.350 | 344.753 | 435.531 |
+| 40881 | A | 100 | worst | 60000 | 55.969 | 191.987 | 201.914 | 344.753 | 524.998 |
+| 40882 | B0 | 100 | worst | 60000 | 56.267 | 197.232 | 208.419 | 397.861 | 1200.855 |
+| 40883 | B1 | 100 | worst | 60000 | 52.214 | 199.199 | 208.621 | 350.714 | 983.894 |
+| 40884 | B2 | 100 | worst | 60000 | 62.823 | 199.020 | 209.702 | 351.608 | 1501.024 |
+| 40885 | A | 1000 | worst | 60000 | 147.820 | 944.614 | 1836.653 | 9672.403 | 10656.893 |
+| 40886 | B0 | 1000 | worst | 60000 | 63.002 | 199.020 | 216.495 | 760.078 | 1714.945 |
+| 40887 | B1 | 1000 | worst | 60000 | 85.175 | 299.036 | 330.212 | 1191.974 | 3982.246 |
+| 40888 | B2 | 1000 | worst | 60000 | 79.930 | 245.750 | 252.755 | 414.908 | 625.551 |
+
 ## Program size and load time (prog_info_20261201_154649.csv)
 
 jited = machine code the CPU runs (L1 instruction cache: 32 KiB per core). Load = load + verify of the whole object (all its programs), not attached. B1 = sum of its 3 programs.

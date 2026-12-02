@@ -16,7 +16,7 @@ ff6b053cb49ef196717e7f561f3d1e44  src/rules/fw_rules_1000.h
 ab7e1f4fd59b41f56fed1b6a6a5876d9  rules/config_a_10.rules
 a2061adcc592bdd5975d6afee08bf55f  rules/config_a_100.rules
 2af427ae9bab09caa43fa5b9fbf44430  rules/config_a_1000.rules
-376913936867161ba26955becfdf0656  scripts/analyze.py
+4b1702d24045c09f583fa1eaf1472c44  scripts/analyze.py
 a00c3525dfd628a09f52370ebe7e4979  scripts/srinika_ntas.sh
 4d12c320f45c274445f0783c3d585f43  scripts/prog_info.sh
 ad3258cf9a8d5c30b90d259e8d444705  src/nft_timer.bpf.c
