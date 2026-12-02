@@ -3,7 +3,7 @@
 
 Runs on the bastion (where the traces are), reading capshow's output:
 
-    capshow -x -a --ip.src 10.35.5.203 --ip.dst 10.35.4.4 /mnt/LONTAS/traces/<exp>/trace-<exp>-1.cap \
+    capshow -x -a --ip.src 10.35.5.203 --ip.dst 10.35.4.4 /mnt/LONTAS/traces/<exp>/trace-<exp>-1-grizzly.cap \
         | python3 trace_delay.py > delay_<exp>.csv
 
 How it works (one packet = one row of capshow + its hexdump):
@@ -12,6 +12,7 @@ How it works (one packet = one row of capshow + its hexdump):
   - pktgen writes a sequence number into every packet (bytes 50-53 of the frame, after its
     marker BE 9B E9 55); the firewall does not change it. Same port + same sequence number =
     the same packet. delay = time out - time in, in picoseconds from the DPMI timestamps.
+  - Packets are sorted by time first (the raw -grizzly file is not sorted across cards).
   - Runs are separated by pauses (setup between runs); a gap > 0.5 s in the incoming packets
     starts a new run. Run 1, 2, 3 ... are in the same order as the lines of results.csv.
 Output: one CSV line per run: run, port, packets in, out, matched, delay in microseconds
@@ -49,8 +50,10 @@ def main():
     out_pk = open(sys.argv[sys.argv.index("--packets") + 1], "w") if "--packets" in sys.argv else None
     if out_pk:
         out_pk.write("run,port,seq,delay_us\n")
+    # the raw (-grizzly) file is not sorted by time across cards: sort first, then match
+    pk = sorted(packets(sys.stdin), key=lambda x: x[3])
     runs, waiting, last_in = [], {}, None
-    for card, vlan, port, t, seq in packets(sys.stdin):
+    for card, vlan, port, t, seq in pk:
         if card == "d01" and vlan == 3155:                     # into the firewall
             if last_in is None or t - last_in > GAP_PS:
                 runs.append(dict(port=port, n_in=0, n_out=0, d=[]))

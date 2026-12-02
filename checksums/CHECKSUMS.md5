@@ -1,5 +1,5 @@
 28143f632a0d7942ded9e178d678af81  Makefile
-16373097332175350ddeee69146287f3  scripts/run.sh
+0e75ddf8611be8ec0e6ec9eafda1cb31  scripts/run.sh
 9271377a636ec838f292acca91765c22  scripts/hwinfo.sh
 f5f6b6b73aa49c79a1cab59bce6346e2  scripts/sweep.sh
 9d514b3b69fe2b32dd5fefae7cd23cb5  scripts/fwexp.sh
@@ -22,4 +22,4 @@ a00c3525dfd628a09f52370ebe7e4979  scripts/srinika_ntas.sh
 ad3258cf9a8d5c30b90d259e8d444705  src/nft_timer.bpf.c
 ec11fd67476fcff0fcead7504741e8e9  scripts/pktgen_sender.sh
 a27f0a0c5f819b736c5f23848ea677f5  scripts/demo.sh
-3ae702f8a9d4221f3ad656224fda44f0  scripts/trace_delay.py
+ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
