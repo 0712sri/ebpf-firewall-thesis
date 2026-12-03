@@ -9,7 +9,7 @@
 #   RQ1  throughput: A vs B2 at 120 000 packets/s, 1000 rules, last rule (A loses half, B2 none)
 #   real sizes: B2 with IMIX packets (64/594/1518 B mixed)
 # then prints one small table. Raw lines: ~/srinika/results/demo_<date>.csv (same columns as results.csv).
-# Ask Jenny first: it uses the testbed for about 2 minutes. Everything is switched off at the end.
+
 
 set -euo pipefail
 export HOME=${HOME:-/home/ubuntu}
