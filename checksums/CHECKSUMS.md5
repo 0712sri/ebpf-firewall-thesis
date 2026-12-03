@@ -21,5 +21,5 @@ a00c3525dfd628a09f52370ebe7e4979  scripts/srinika_ntas.sh
 4d12c320f45c274445f0783c3d585f43  scripts/prog_info.sh
 ad3258cf9a8d5c30b90d259e8d444705  src/nft_timer.bpf.c
 ec11fd67476fcff0fcead7504741e8e9  scripts/pktgen_sender.sh
-a27f0a0c5f819b736c5f23848ea677f5  scripts/demo.sh
+19691cc100ebedbea50f4adf30c901c1  scripts/demo.sh
 ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
