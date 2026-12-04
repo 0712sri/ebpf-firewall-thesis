@@ -5,7 +5,8 @@
 # port and its own share of the rate. The streams interleave on the wire, so packets that need little
 # work (best) and much work (worst, miss) queue behind each other in casual-lamb: Patrik's queueing
 # question (4 Dec). Every stream has its own pktgen sequence numbers; port + sequence number still
-# identify a packet uniquely, so trace_steady.py matches them as before.
+# identify a packet uniquely, so trace_steady.py matches them as before. The streams are slightly
+# desynchronised (see "delay" below) so their packets do not always arrive in clumps.
 #
 # Usage: sudo bash scripts/pktgen_mix.sh <total_pps> <pkt_size> <total_packets> <mix>
 #   mix = position:percent,...   e.g. best:25,middle:25,worst:25,miss:25   (percent must add up to 100)
@@ -46,7 +47,13 @@ for i in $(seq 0 $((n - 1))); do
     [ "$pps_i" -gt 0 ] && [ "$cnt_i" -gt 0 ] || continue
     pg "kpktgend_$i" "add_device $dev"
     pg "$dev" "count $cnt_i"
-    pg "$dev" "delay $((1000000000 / pps_i))"
+    # Desynchronise the streams: all threads start at the same moment, so with equal periods their
+    # packets would always arrive in a clump (one of each stream back to back). Stream i gets a
+    # period longer by i x (period / (5 s x pps_i)) ns: a rate change of at most 0.12 % (2k pps), but its phase
+    # against stream 0 slides through a whole period every ~5/i s, so over a run every packet
+    # order and spacing between the streams occurs, as with independent senders.
+    base=$((1000000000 / pps_i)); step=$(( base / (5 * pps_i) )); [ "$step" -lt 1 ] && step=1
+    pg "$dev" "delay $((base + i * step))"
     if [ "$PKT_SIZE" = imix ]; then pg "$dev" "imix_weights 64,7 594,4 1518,1"; else pg "$dev" "pkt_size $PKT_SIZE"; fi
     pg "$dev" "vlan_id $VLAN"
     pg "$dev" "dst $DST_IP"
