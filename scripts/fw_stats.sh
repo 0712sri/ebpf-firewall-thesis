@@ -4,6 +4,7 @@
 # Usage: sudo bash scripts/fw_stats.sh prep <dst_port>   # counter tracks <dst_port>, zeroed
 #        sudo bash scripts/fw_stats.sh read              # one line of key=value
 #        sudo bash scripts/fw_stats.sh freq <secs>       # CPU clock during the traffic
+#        sudo bash scripts/fw_stats.sh series <secs>     # per-packet time counters once per second
 #
 # read prints:
 #   run_ns  run_cnt   bpf_stats of the attached entry program (B0/B1/B2; 0 for A)
@@ -146,6 +147,32 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
              "deep_idle_pct=$(awk -v u="${deep_us:-0}" -v w=$(( t1 - t0 )) 'BEGIN{printf "%.1f", 100*u/w}')" \
              "mhz_all=${all%/}"
         ;;
+    series)
+        # Once per second for <secs> (run it DURING the traffic, pinned to CPU 0 like freq): the
+        # cumulative counters that give the per-packet time, so the steady state of the CPU time
+        # can be checked second by second (Patrik, 4 Dec). One line per sample:
+        #   t=<s since start> run_ns= run_cnt= (bpf_stats, B) nft_ns= nft_calls= (netfilter timer) in_pkts=
+        SECS=${2:?seconds}
+        PROG=$(tc filter show dev "$IFACE_IN" ingress 2>/dev/null | grep -oP ' id \K[0-9]+' | head -1 || true)
+        NMID=$($BPFTOOL -j map show name nft_stats 2>/dev/null | python3 -c 'import json,sys
+d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")' 2>/dev/null || true)
+        t0=${EPOCHREALTIME/[.,]/}
+        for _ in $(seq 0 "$SECS"); do
+            rn=0; rc=0; nn=0; nc=0
+            if [ -n "$PROG" ]; then
+                info=$($BPFTOOL prog show id "$PROG")
+                rn=$(grep -oP 'run_time_ns \K[0-9]+' <<<"$info" || echo 0)
+                rc=$(grep -oP 'run_cnt \K[0-9]+' <<<"$info" || echo 0)
+            fi
+            if [ -n "$NMID" ]; then
+                d=$(dump_percpu "$NMID"); nn=$(grep -oP 'k0=\K[0-9]+' <<<"$d" || echo 0); nc=$(grep -oP 'k1=\K[0-9]+' <<<"$d" || echo 0)
+            fi
+            read -r ip < "/sys/class/net/$IFACE_IN/statistics/rx_packets"
+            now=${EPOCHREALTIME/[.,]/}
+            echo "t=$(( (now - t0) / 1000 ))ms run_ns=$rn run_cnt=$rc nft_ns=$nn nft_calls=$nc in_pkts=$ip"
+            sleep 1
+        done
+        ;;
     *)
-        echo "Usage: $0 prep <port> | read | freq <secs>"; exit 1 ;;
+        echo "Usage: $0 prep <port> | read | freq <secs> | series <secs>"; exit 1 ;;
 esac

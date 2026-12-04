@@ -13,7 +13,8 @@
 #   5. zeroes the counters, reads them                                  (lamb_env.sh zero, fw_stats.sh read)
 #   6. sends the traffic from here                                      (pktgen_sender.sh)
 #   7. reads the counters again and checks that they add up             (sent = arrived = forwarded/dropped)
-#   8. prints ONE CSV line (also appended to results)
+#   8. prints ONE CSV line (also appended to results), with the steady state of the per-packet
+#      CPU time (sampled once per second during the run; the samples go to <results>_series/)
 #   9. always cleans up: config off, then verifies nothing of ours is left — even on error / Ctrl+C
 #   SUCCESS only if every step and check passed; otherwise ERROR lines and FAILURE (exit 1).
 #
@@ -52,9 +53,9 @@ lamb() { ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$LAMB" "cd $REPO && $*"; 
 err()  { echo "ERROR: $*"; exit 1; }
 GECKO_IP=10.35.4.4                           # smooth-gecko on the outgoing VLAN
 
-FQ=$(mktemp); FQ_PID=; DONE=0; CHECK=ok
+FQ=$(mktemp); FQ_PID=; FS=$(mktemp); FS_PID=; DONE=0; CHECK=ok
 cleanup() {
-    rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; rm -f "$FQ"
+    rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; [ -n "$FS_PID" ] && kill "$FS_PID" 2>/dev/null; rm -f "$FQ" "$FS"
     lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true
     # 9. nothing of ours may be left on casual-lamb
     if ! lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} bash scripts/lamb_env.sh verify off"; then
@@ -89,13 +90,41 @@ before=$(lamb "sudo bash scripts/fw_stats.sh read")
 SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it, on CPU 0
                                              # (packets are processed on CPU 3, see the cpus column)
 lamb "sudo taskset -c 0 bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
+# the per-packet time once per second, to check that it is steady during the run (also on CPU 0)
+lamb "sudo taskset -c 0 bash scripts/fw_stats.sh series $SECS" > "$FS" 2>/dev/null & FS_PID=$!
 if [ "$POS" = mix ]; then
     pg=$(sudo bash scripts/pktgen_mix.sh "$PPS" "$PKT_SIZE" "$COUNT" "$MIX")
 else
     pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
 fi
 wait "$FQ_PID" || true; FQ_PID=
+wait "$FS_PID" || true; FS_PID=
 fq=$(cat "$FQ")
+# steady state of the per-packet CPU time: ns/packet per second (bpf_stats for B, netfilter timer
+# for A), leaving out partial seconds and the first full second (start-up). cpu_drift_pct = second
+# half against first half; steady = |drift| <= 5 % with at least 3 seconds; n/a for shorter runs
+cpu=$(python3 - "$FS" "$CFG" <<'PY'
+import re, statistics as st, sys
+rows = []
+for line in open(sys.argv[1]):
+    d = dict(re.findall(r"(\w+)=(\d+)", line))
+    if "run_ns" in d: rows.append({k: int(v) for k, v in d.items()})
+src = ("nft_ns", "nft_calls") if sys.argv[2] == "a" else ("run_ns", "run_cnt")
+iv = [(b[src[0]] - a[src[0]], b[src[1]] - a[src[1]]) for a, b in zip(rows, rows[1:])]
+full = [x for x in iv if x[1] > 0]
+med = st.median([c for _, c in full]) if full else 0
+v = [ns / c for ns, c in full if c >= 0.5 * med][1:]          # whole seconds, first one left out
+if len(v) < 3:
+    print(f"{len(v)},,,n/a"); sys.exit()
+h = len(v) // 2; m = st.mean(v)
+drift = (st.mean(v[h:]) - st.mean(v[:h])) / m * 100
+cv = st.stdev(v) / m * 100
+print(f"{len(v)},{cv:.1f},{drift:.1f},{'yes' if abs(drift) <= 5 else 'no'}")
+PY
+)
+echo "cpu per packet, per second: $(cut -d, -f1 <<<"$cpu") s, cv $(cut -d, -f2 <<<"$cpu") %, drift $(cut -d, -f3 <<<"$cpu") %, steady $(cut -d, -f4 <<<"$cpu")"
+mkdir -p "${RESULTS%.csv}_series"
+cp "$FS" "${RESULTS%.csv}_series/$(date +%Y%m%d_%H%M%S)_${CFG}_${POS}_${RULES}_${PPS}.txt"
 sleep 1                                      # let in-flight packets drain
 after=$(lamb "sudo bash scripts/fw_stats.sh read")
 echo "$pg"
@@ -159,12 +188,14 @@ if [ ${#problems[@]} -gt 0 ]; then
     done
 fi
 
-header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call,in_pkts,out_pkts,nic_missed,irqs,sn_drop,sn_squeeze,nf_fwd,check"
-line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$fwd,$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq"),$nft_ns,$nft_calls,$nft_ns_call,$in_pkts,$(delta out_pkts),$(delta nic_missed),$(delta irqs),$(delta sn_drop),$(delta sn_squeeze),$(delta nf_fwd),$CHECK"
+header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call,in_pkts,out_pkts,nic_missed,irqs,sn_drop,sn_squeeze,nf_fwd,check,cpu_seconds,cpu_cv_pct,cpu_drift_pct,cpu_steady"
+line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$fwd,$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq"),$nft_ns,$nft_calls,$nft_ns_call,$in_pkts,$(delta out_pkts),$(delta nic_missed),$(delta irqs),$(delta sn_drop),$(delta sn_squeeze),$(delta nf_fwd),$CHECK,$cpu"
 
-# 8. one CSV line. A results file with the old (shorter) header is left alone: new rows go to *_v2.csv
+# 8. one CSV line. A results file with another (older) header is left alone: new rows go to the
+#    first of *_v2.csv, *_v3.csv, ... that is new or has this header
 mkdir -p "$(dirname "$RESULTS")"
-if [ -f "$RESULTS" ] && [ "$(head -1 "$RESULTS")" != "$header" ]; then RESULTS=${RESULTS%.csv}_v2.csv; fi
+base=${RESULTS%.csv}; n=2
+while [ -f "$RESULTS" ] && [ "$(head -1 "$RESULTS")" != "$header" ]; do RESULTS=${base}_v$n.csv; n=$((n + 1)); done
 [ -f "$RESULTS" ] || echo "$header" > "$RESULTS"
 echo "$line" >> "$RESULTS"
 echo "$header"

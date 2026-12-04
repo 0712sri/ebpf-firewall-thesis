@@ -19,8 +19,10 @@ Writes four CSV files (plot them with plot_steady.py on the laptop):
 and prints the summary.
 
 Filter first, then match (Patrik, 4 Dec): a packet only counts if it is IPv4/UDP from the
-expected sender (--src, --sport) to the expected receiver (--dst). Only then is pktgen's
-sequence number read (bytes 50-53, after its marker BE 9B E9 55). in = card d01 / VLAN 3155,
+expected sender (--src, --sport) to the expected receiver (--dst) on one of our destination
+ports (--ports). Only then is pktgen's sequence number read (bytes 50-53, after its marker
+BE 9B E9 55). The summary also counts reordered packets: per stream, a packet that leaves after
+one with a higher sequence number. in = card d01 / VLAN 3155,
 out = card d00 / VLAN 3154; same port + same sequence number = same packet.
 
 Steady state (per run). The delay distribution can have several modes (e.g. CPU awake / asleep),
@@ -47,14 +49,15 @@ MAX_DELAY_PS = 100_000_000_000    # a match more than 0.1 s apart is not the sam
 B2B_US = 10.0                     # departure gap below this = back to back (line rate is 7.04 us)
 
 
-def packets(lines, src, sport, dst):
-    """yield (card, vlan, port, time_ps, seq) for every packet of our flow."""
+def packets(lines, src, sport, dst, ports):
+    """yield (card, vlan, port, time_ps, seq) for every packet of our flow: IPv4/UDP from src:sport
+    to dst on one of our destination ports (anything else on the link is ignored)."""
     cur = None
     for line in lines:
         m = HDR.match(line)
         if m:
             card, sec, frac, vlan, s_ip, s_port, d_ip, d_port = m.groups()
-            ours = s_ip == src and int(s_port) == sport and d_ip == dst
+            ours = s_ip == src and int(s_port) == sport and d_ip == dst and int(d_port) in ports
             cur = [card, int(vlan), int(d_port), int(sec) * 10**12 + int(frac[:12].ljust(12, "0")), None] if ours else None
             continue
         if cur and line.startswith("[0030]"):
@@ -141,6 +144,14 @@ def analyse(run, win_s, skip_s):
     for w in W:
         w["d"].sort()
 
+    # reordering (Patrik: print the sequence numbers, they should come out in order): per stream,
+    # a departure whose sequence number is lower than one that already left was overtaken
+    reordered, top = 0, {}
+    for r in rows:                                  # rows are in departure order
+        if r["seq"] < top.get(r["port"], -1):
+            reordered += 1
+        top[r["port"]] = max(top.get(r["port"], -1), r["seq"])
+
     # the statistics use the packets after the start-up transient (--skip, default the first 1 s);
     # the packets and windows files keep everything, so the transient stays visible
     use = [r for r in rows if r["t_in"] >= skip_s]
@@ -204,6 +215,7 @@ def analyse(run, win_s, skip_s):
                    gap_out_median_us=st.median(gaps_out) if gaps_out else None,
                    back_to_back_pct=None if b2b_share is None else 100 * b2b_share,
                    burst_mean_pkts=st.mean(bursts), burst_max_pkts=max(bursts),
+                   reordered=reordered,
                    windows=len(W), ks_halves=ks_halves, drift_us=drift, ks_first_window=ks_first,
                    window_median_max_dev_pct=dev,
                    transient_first_window=bool(transient), steady=steady,
@@ -227,9 +239,11 @@ def main():
                     help="seconds at the start left out of the statistics: the start-up transient (default 1, 0 = none)")
     ap.add_argument("--src", default="10.35.5.203"); ap.add_argument("--sport", type=int, default=40000)
     ap.add_argument("--dst", default="10.35.4.4")
+    ap.add_argument("--ports", default="80,5500,9900,9999", help="destination ports that count (default: the four positions)")
     a = ap.parse_args()
 
-    pk = sorted(packets(sys.stdin, a.src, a.sport, a.dst), key=lambda x: x[3])
+    ports = {int(p) for p in a.ports.split(",")}
+    pk = sorted(packets(sys.stdin, a.src, a.sport, a.dst, ports), key=lambda x: x[3])
     runs = split_runs(pk)
     if not runs:
         sys.exit("no packets of the flow found (check --src/--sport/--dst and the capshow filter)")
@@ -258,7 +272,8 @@ def main():
         fs.write(f"{i}," + ",".join(f(v) if isinstance(v, float) else str(v) for v in s.values()) + "\n")
         print(f"run {i}: port {s['port']}, {s['packets_in']} in, {s['matched']} matched, {s['rate_in_pps']:.0f} pps | "
               f"delay median {s['median_us']:.1f} us, p99 {s['p99_us']:.1f} us | "
-              f"back-to-back {s['back_to_back_pct']:.0f} %, bursts {s['burst_mean_pkts']:.1f} pkts on average | "
+              f"back-to-back {s['back_to_back_pct']:.0f} %, bursts {s['burst_mean_pkts']:.1f} pkts on average, "
+              f"{s['reordered']} reordered | "
               f"steady: {'YES' if s['steady'] else 'NO'} ({s['reason']})"
               f"{f' [first {a.skip:g} s left out]' if a.skip else ''}"
               f"{', first window is a transient' if s['transient_first_window'] else ''}")
