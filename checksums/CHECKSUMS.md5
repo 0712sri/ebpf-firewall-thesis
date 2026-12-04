@@ -2,7 +2,7 @@
 0e75ddf8611be8ec0e6ec9eafda1cb31  scripts/run.sh
 9271377a636ec838f292acca91765c22  scripts/hwinfo.sh
 f5f6b6b73aa49c79a1cab59bce6346e2  scripts/sweep.sh
-f6724deca1e22a6045c01ed320794da4  scripts/fwexp.sh
+d3328c802507393b973815fef502a90e  scripts/fwexp.sh
 bfcfe1cfc46d4727ae3fdd2a5544768c  scripts/fw_stats.sh
 5a84a014d8789cf1f360afe1cff2d1a6  scripts/fw_setup.sh
 d0ec5d19604aa6363a9cfe6fcdb3e58f  scripts/config_a_setup.sh
@@ -24,5 +24,5 @@ ec11fd67476fcff0fcead7504741e8e9  scripts/pktgen_sender.sh
 19691cc100ebedbea50f4adf30c901c1  scripts/demo.sh
 ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
 e5354f7ce0cf94c50be2630b40bd6292  scripts/lamb_env.sh
-d7e1f3fea732a84b2754ea0c7a862807  scripts/trace_steady.py
-e7e4e00b48984e42c381857e63898612  scripts/plot_steady.py
+d87f0d1fdeb1204a73156fb607ea5bd1  scripts/trace_steady.py
+2920096e2fd20142b77eebee4b0e0c7f  scripts/plot_steady.py

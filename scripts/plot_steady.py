@@ -8,11 +8,16 @@ One experiment:   python3 scripts/plot_steady.py steady_40890
      c) median and 99 % delay per window
      d) packets in and out per window
 
+Distributions:    python3 scripts/plot_steady.py --cdf "10 rules" steady_40903:A steady_40907:B0 ... \
+                                                    --cdf "1000 rules" steady_40914:A ... [--out delay_cdf.png]
+  -> one panel per --cdf group: the CDF of the per-packet delay of each run in it (reads
+     <prefix>_packets.csv or <prefix>_packets.csv.gz), with the median, 99 % and mean in the legend
+
 Rate sweep:       python3 scripts/plot_steady.py --sweep steady_40890 steady_40891 ... [--ntas ntas_v2.csv]
   -> rate_sweep.png: median/99 % delay, back-to-back departures and burst length against the
      sending rate; with --ntas also NIC interrupts per packet (irqs / in_pkts of the runs at that rate)
 """
-import argparse, csv, statistics as st
+import argparse, csv, gzip, os, statistics as st
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -26,6 +31,36 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": 
 
 def rows(path):
     return list(csv.DictReader(open(path)))
+
+
+def packets(prefix):
+    f = f"{prefix}_packets.csv"
+    fh = open(f) if os.path.exists(f) else gzip.open(f + ".gz", "rt")
+    return [float(r["delay_us"]) for r in csv.DictReader(fh)]
+
+
+CONFIG_COLOR = {"A": "#c2571a", "B0": "#8c959f", "B1": "#8250df", "B2": "#2f6fb0"}
+
+
+def cdf(groups, out):
+    fig, ax = plt.subplots(1, len(groups), figsize=(4.4 * len(groups), 3.8), sharey=True, sharex=True, squeeze=False)
+    xmax = 0.0
+    for a, (title, runs) in zip(ax[0], groups):
+        for spec in runs:
+            prefix, label = spec.split(":", 1) if ":" in spec else (spec, spec)
+            d = sorted(packets(prefix))
+            n = len(d)
+            med, p99, mean = d[n // 2], d[min(n - 1, int(0.99 * n))], st.mean(d)
+            xmax = max(xmax, d[min(n - 1, int(0.999 * n))])          # same x axis for all panels, up to 99.9 %
+            a.plot(d, [(i + 1) / n for i in range(n)], lw=1.8, color=CONFIG_COLOR.get(label.split()[0]),
+                   label=f"{label}: median {med:.0f}, 99 % {p99:.0f}, mean {mean:.0f}")
+        a.set(title=title, xlabel="delay through casual-lamb (\u00b5s)", ylim=(0, 1.0))
+        a.legend(frameon=False, fontsize=7.5, loc="lower right")
+    ax[0][0].set_xlim(0, xmax * 1.1)
+    ax[0][0].set_ylabel("share of packets with at most this delay")
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    print(f"-> {out}")
 
 
 def one(prefix):
@@ -100,11 +135,16 @@ def sweep(prefixes, ntas):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("prefix", nargs="+", help="output prefix(es) of trace_steady.py")
+    ap.add_argument("prefix", nargs="*", help="output prefix(es) of trace_steady.py")
     ap.add_argument("--sweep", action="store_true", help="one rate-sweep figure from several experiments")
     ap.add_argument("--ntas", help="ntas_v2.csv, for interrupts per packet in the rate sweep")
-    a = ap.parse_args()
-    if a.sweep:
+    ap.add_argument("--cdf", nargs="+", action="append", metavar=("TITLE", "PREFIX:LABEL"),
+                    help="one CDF panel: a title, then the runs as prefix:label (label starts with A/B0/B1/B2)")
+    ap.add_argument("--out", default="delay_cdf.png", help="output file of --cdf")
+    a, rest = ap.parse_known_args()
+    if a.cdf:
+        cdf([(g[0], g[1:]) for g in a.cdf], a.out)
+    elif a.sweep:
         sweep(a.prefix, a.ntas)
     else:
         for p in a.prefix:

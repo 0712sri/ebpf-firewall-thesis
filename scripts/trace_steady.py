@@ -21,11 +21,16 @@ expected sender (--src, --sport) to the expected receiver (--dst). Only then is 
 sequence number read (bytes 50-53, after its marker BE 9B E9 55). in = card d01 / VLAN 3155,
 out = card d00 / VLAN 3154; same port + same sequence number = same packet.
 
-Steady state (per run, the first window is the start-up transient and is judged separately):
-  - counts: in every window, packets out = packets in, within max(2, 0.5 %)
-  - no trend: the median delay of each window stays within +-10 % of the run's median, and
-    the first and second half of the run differ by less than 10 %
-  - the first window is reported as transient when its median differs by more than 10 %
+Steady state (per run). The delay distribution can have several modes (e.g. CPU awake / asleep),
+so a single number such as the median of a window can jump between modes without anything
+changing; the test therefore compares whole distributions:
+  - flow balance: in every window, packets out = packets in, within max(2, 0.5 %)
+  - same distribution: the delays of the first and the second half of the run differ by a
+    Kolmogorov-Smirnov distance below 0.05 (largest gap between the two CDFs)
+  - no drift: the linear trend of the delay over the whole run is below max(10 us, 5 % of the median)
+  - the first window is reported as a start-up transient when its distribution differs from the
+    rest by a KS distance above 0.10
+The spread of the window medians is still reported (window_median_max_dev_pct), for information.
 """
 import argparse, re, statistics as st, sys
 
@@ -57,6 +62,18 @@ def packets(lines, src, sport, dst):
 def pct(v, p):
     """p-th percentile of a sorted list (nearest rank)."""
     return v[min(len(v) - 1, int(p / 100 * len(v)))] if v else None
+
+
+def ks(a, b):
+    """Kolmogorov-Smirnov distance: the largest gap between the CDFs of two samples."""
+    a, b = sorted(a), sorted(b)
+    i = j = 0; d = 0.0
+    while i < len(a) and j < len(b):
+        x = min(a[i], b[j])
+        while i < len(a) and a[i] <= x: i += 1
+        while j < len(b) and b[j] <= x: j += 1
+        d = max(d, abs(i / len(a) - j / len(b)))
+    return d
 
 
 def f(x, nd=3):
@@ -128,35 +145,47 @@ def analyse(run, win_s):
             bursts.append(cur); cur = 1
     bursts.append(cur)
 
-    # steady state, judged on the windows after the first (the first is the start-up transient)
+    # steady state: flow balance per window, same distribution in both halves, no drift
     last_partial = len(W) > 1 and W[-1]["n_in"] < 0.5 * max(w["n_in"] for w in W)   # last window only partly filled
     body_idx = [i for i in range(1, len(W) - (1 if last_partial else 0)) if W[i]["d"] and W[i]["n_in"] >= 10]
-    count_bad = [i for i in body_idx if abs(W[i]["n_out"] - W[i]["n_in"]) > max(2, 0.005 * W[i]["n_in"])]
+    count_bad = [i for i in range(len(W) - (1 if last_partial else 0))
+                 if W[i]["n_in"] >= 10 and abs(W[i]["n_out"] - W[i]["n_in"]) > max(2, 0.005 * W[i]["n_in"])]
     wmed = [pct(W[i]["d"], 50) for i in body_idx]
     body_med = st.median(wmed) if wmed else None
     dev = max(abs(m - body_med) / body_med for m in wmed) * 100 if wmed and body_med else None
-    half = len(wmed) // 2
-    halves = (abs(st.median(wmed[half:]) - st.median(wmed[:half])) / body_med * 100
-              if half >= 1 and body_med else None)
-    first_med = pct(W[0]["d"], 50)
-    transient = first_med is not None and body_med and abs(first_med - body_med) / body_med > 0.10
-    steady = bool(wmed) and not count_bad and dev is not None and dev <= 10 and (halves is None or halves <= 10)
+    by_arrival = [r["delay"] for r in sorted(rows, key=lambda r: r["t_in"])]
+    h = len(by_arrival) // 2
+    ks_halves = ks(by_arrival[:h], by_arrival[h:]) if h >= 50 else None
+    t_first = sum(1 for r in rows if r["t_in"] < win_s)
+    ks_first = ks(by_arrival[:t_first], by_arrival[t_first:]) if t_first >= 50 and len(by_arrival) - t_first >= 50 else None
+    drift = None
+    if len(rows) >= 100:
+        ts = [r["t_in"] for r in rows]; xs = [r["delay"] for r in rows]
+        mt, mx = st.mean(ts), st.mean(xs)
+        sxx = sum((t - mt) ** 2 for t in ts)
+        if sxx > 0:
+            drift = sum((t - mt) * (x - mx) for t, x in zip(ts, xs)) / sxx * (max(ts) - min(ts))   # us over the run
+    drift_lim = max(10.0, 0.05 * med) if med else 10.0
+    transient = ks_first is not None and ks_first > 0.10
     reasons = []
-    if not wmed: reasons.append("too few windows")
+    if ks_halves is None: reasons.append("too few packets")
     if count_bad: reasons.append(f"out != in in windows {count_bad}")
-    if dev is not None and dev > 10: reasons.append(f"window medians deviate up to {dev:.0f} %")
-    if halves is not None and halves > 10: reasons.append(f"halves differ {halves:.0f} %")
+    if ks_halves is not None and ks_halves > 0.05: reasons.append(f"halves differ (KS {ks_halves:.3f})")
+    if drift is not None and abs(drift) > drift_lim: reasons.append(f"delay drifts {drift:+.0f} us over the run")
+    steady = not reasons
 
     summary = dict(port=run["port"], packets_in=len(ins), packets_out=len(outs), matched=len(rows),
                    lost=len(ins) - len(rows), duration_s=(ins[-1][0] - t0) / 1e12,
                    rate_in_pps=(len(ins) - 1) / ((ins[-1][0] - t0) / 1e12) if len(ins) > 1 else None,
-                   min_us=pct(d, 0), p1_us=pct(d, 1), median_us=med, p99_us=pct(d, 99), max_us=d[-1] if d else None,
+                   min_us=pct(d, 0), p1_us=pct(d, 1), p10_us=pct(d, 10), p25_us=pct(d, 25), median_us=med,
+                   p75_us=pct(d, 75), p90_us=pct(d, 90), p99_us=pct(d, 99), max_us=d[-1] if d else None,
+                   mean_us=st.mean(d) if d else None,
                    gap_in_median_us=st.median(gaps_in) if gaps_in else None,
                    gap_out_median_us=st.median(gaps_out) if gaps_out else None,
                    back_to_back_pct=None if b2b_share is None else 100 * b2b_share,
                    burst_mean_pkts=st.mean(bursts), burst_max_pkts=max(bursts),
-                   windows=len(W), first_window_median_us=first_med, body_median_us=body_med,
-                   window_median_max_dev_pct=dev, halves_diff_pct=halves,
+                   windows=len(W), ks_halves=ks_halves, drift_us=drift, ks_first_window=ks_first,
+                   window_median_max_dev_pct=dev,
                    transient_first_window=bool(transient), steady=steady,
                    reason="; ".join(reasons) or "ok")
     return rows, W, summary

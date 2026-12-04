@@ -104,7 +104,8 @@ run_cnt=$(delta run_cnt); run_ns=$(delta run_ns)
 ns_pkt=$(awk -v n="$run_ns" -v c="$run_cnt" 'BEGIN{ if (c>0) printf "%.2f", n/c; else print "" }')
 nft_ns=$(delta nft_ns); nft_calls=$(delta nft_calls)
 # netfilter time per call of nft_do_chain at FORWARD (one call per packet). For A this is the
-# counterpart of B's ns_per_pkt; for B it is the netfilter work every packet still passes (Docker).
+# counterpart of B's ns_per_pkt; for B it is the netfilter work every accepted packet still passes
+# (~1 us at 2k pps, also without Docker: netfilter's own cost, not Docker's rules).
 nft_ns_call=$(awk -v n="$nft_ns" -v c="$nft_calls" 'BEGIN{ if (c>0) printf "%.2f", n/c; else print "" }')
 pct() { awk -v a="$1" -v b="$2" 'BEGIN{ if (b>0) printf "%.2f", 100*a/b; else print "" }'; }
 cpu_total=$(delta cpu_total)
