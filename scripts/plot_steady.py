@@ -47,7 +47,7 @@ CONFIG_COLOR = {"A": "#c2571a", "B0": "#8c959f", "B1": "#8250df", "B2": "#2f6fb0
                 "best": "#2f6fb0", "middle": "#8250df", "worst": "#c2571a", "miss": "#8c959f"}
 
 
-def cdf(groups, out, skip):
+def cdf(groups, out, skip, xmax_user=None):
     fig, ax = plt.subplots(1, len(groups), figsize=(4.4 * len(groups), 3.8), sharey=True, sharex=True, squeeze=False)
     xmax = 0.0
     for a, (title, runs) in zip(ax[0], groups):
@@ -62,7 +62,7 @@ def cdf(groups, out, skip):
                    label=f"{label}: median {med:.0f}, 99 % {p99:.0f}, mean {mean:.0f}")
         a.set(title=title, xlabel="delay through casual-lamb (\u00b5s)", ylim=(0, 1.0))
         a.legend(frameon=False, fontsize=7.5, loc="lower right")
-    ax[0][0].set_xlim(0, xmax * 1.1)
+    ax[0][0].set_xlim(0, xmax_user or xmax * 1.1)
     ax[0][0].set_ylabel("share of packets with at most this delay")
     if skip:
         fig.text(0.995, 0.005, f"first {skip:g} s of each run left out (start-up transient)", ha="right", va="bottom",
@@ -151,9 +151,10 @@ if __name__ == "__main__":
                     help="one CDF panel: a title, then the runs as prefix:label (label starts with A/B0/B1/B2)")
     ap.add_argument("--out", default="delay_cdf.png", help="output file of --cdf")
     ap.add_argument("--skip", type=float, default=1.0, help="--cdf: seconds at the start left out (default 1, 0 = none)")
+    ap.add_argument("--xmax", type=float, help="--cdf: right end of the x axis in us (default: the 99.9 %% of all runs)")
     a, rest = ap.parse_known_args()
     if a.cdf:
-        cdf([(g[0], g[1:]) for g in a.cdf], a.out, a.skip)
+        cdf([(g[0], g[1:]) for g in a.cdf], a.out, a.skip, a.xmax)
     elif a.sweep:
         sweep(a.prefix, a.ntas)
     else:
