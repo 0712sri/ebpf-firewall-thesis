@@ -29,7 +29,9 @@ PG=/proc/net/pktgen
 modprobe pktgen
 pg() { echo "$2" > "$PG/$1"; }
 
-pg "$THREAD" rem_device_all
+# clear EVERY pktgen thread, not only ours: "pgctrl start" starts all threads, so a device left on
+# another thread (e.g. by pktgen_mix.sh) would be sent again with this run
+for t in "$PG"/kpktgend_*; do echo rem_device_all > "$t"; done
 pg "$THREAD" "add_device $IFACE"
 pg "$IFACE" "count $NUM_PKTS"
 pg "$IFACE" "delay $DELAY"
@@ -51,3 +53,4 @@ pg "$IFACE" "udp_dst_max $DST_PORT"
 echo "[pktgen] $NUM_PKTS pkts, ${PKT_SIZE} B, $PPS pps -> $DST_IP:$DST_PORT (vlan $VLAN)"
 pg pgctrl start
 grep -E "Result|pkts-sofar|errors" "$PG/$IFACE"
+pg "$THREAD" rem_device_all                   # leave pktgen empty for the next run

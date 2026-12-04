@@ -75,3 +75,5 @@ for i in $(seq 0 $((n - 1))); do
     sent=$((sent + s)); errs=$((errs + e))
 done
 echo "mix-sent: $sent  mix-errors: $errs"
+for t in $(seq 0 $(($(nproc) - 1))); do pg "kpktgend_$t" rem_device_all; done   # leave pktgen empty: pgctrl
+                                              # start in a later run would otherwise send these streams again
