@@ -1,0 +1,2 @@
+run,port,packets_in,packets_out,matched,lost,dropped_by_rule,duration_s,skip_s,packets_used,lost_used,rate_in_pps,min_us,p1_us,p10_us,p25_us,median_us,p75_us,p90_us,p99_us,max_us,mean_us,gap_in_median_us,gap_out_median_us,back_to_back_pct,burst_mean_pkts,burst_max_pkts,windows,ks_halves,drift_us,ks_first_window,window_median_max_dev_pct,transient_first_window,steady,reason
+1,80,59996,59996,59996,0,0,30.076,1.000,58056,0,1994.776,52.810,162.125,298.023,320.256,325.799,341.713,349.939,365.317,545.919,324.984,7.034,7.034,74.904,3.984,16,31,0.025,-1.735,0.120,6.303,True,True,ok
