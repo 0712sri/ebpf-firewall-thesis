@@ -31,7 +31,9 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": 
 
 
 def rows(path):
-    return list(csv.DictReader(open(path)))
+    """a CSV as a list of dicts; reads path.gz when only the compressed file is there."""
+    fh = open(path) if os.path.exists(path) or not os.path.exists(path + ".gz") else gzip.open(path + ".gz", "rt")
+    return list(csv.DictReader(fh))
 
 
 def packets(prefix, skip=0.0, port=None):
