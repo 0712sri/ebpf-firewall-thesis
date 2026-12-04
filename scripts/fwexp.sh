@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # scripts/fwexp.sh — ONE experiment run. Runs on apt-kitten (NTAS command).
 #
-# Usage: bash fwexp.sh <a|b0|b1|b2> <best|middle|worst|miss> [pps] [count] [pkt_size] [rules]
+# Usage: bash fwexp.sh <a|b0|b1|b2> <best|middle|worst|miss|mix> [pps] [count] [pkt_size] [rules]
 #   e.g. bash fwexp.sh b2 best 30000 300000
+#   mix: several streams at once (pktgen_mix.sh), shares from MIX=position:percent,...
+#        default MIX=best:25,middle:25,worst:25,miss:25; pps and count are the totals
 #
 #   1. checks that casual-lamb and smooth-gecko are reachable          (else ERROR)
 #   2. cleans casual-lamb: Docker stopped + disabled, its rules removed (lamb_env.sh clean)
@@ -41,7 +43,8 @@ REP=${REP:-0}                                # set by sweep.sh
 
 case "$POS" in
     best) PORT=80 ;; middle) PORT=5500 ;; worst) PORT=9900 ;; miss) PORT=9999 ;;
-    *) echo "position must be best|middle|worst|miss"; exit 1 ;;
+    mix) PORT=9900; MIX=${MIX:-best:25,middle:25,worst:25,miss:25} ;;   # the forwarded-packet counter follows the worst stream
+    *) echo "position must be best|middle|worst|miss|mix"; exit 1 ;;
 esac
 case "$CFG" in a|b0|b1|b2) ;; *) echo "config must be a|b0|b1|b2"; exit 1 ;; esac
 
@@ -86,7 +89,11 @@ before=$(lamb "sudo bash scripts/fw_stats.sh read")
 SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it, on CPU 0
                                              # (packets are processed on CPU 3, see the cpus column)
 lamb "sudo taskset -c 0 bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
-pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
+if [ "$POS" = mix ]; then
+    pg=$(sudo bash scripts/pktgen_mix.sh "$PPS" "$PKT_SIZE" "$COUNT" "$MIX")
+else
+    pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
+fi
 wait "$FQ_PID" || true; FQ_PID=
 fq=$(cat "$FQ")
 sleep 1                                      # let in-flight packets drain
@@ -97,9 +104,15 @@ echo "$fq"
 get()  { grep -oP "(^| )$1=\K\S+" <<<"$2" || echo 0; }
 delta() { echo $(( $(get "$1" "$after") - $(get "$1" "$before") )); }
 
-sent=$(grep -oP 'pkts-sofar: \K[0-9]+' <<<"$pg" || echo 0)
-errs=$(grep -oP 'errors: \K[0-9]+' <<<"$pg" | tail -1 || echo 0)
-usec=$(grep -oP 'Result: OK: \K[0-9]+' <<<"$pg" || echo 0)
+if [ "$POS" = mix ]; then
+    sent=$(grep -oP 'mix-sent: \K[0-9]+' <<<"$pg" || echo 0)
+    errs=$(grep -oP 'mix-errors: \K[0-9]+' <<<"$pg" || echo 0)
+    usec=0
+else
+    sent=$(grep -oP 'pkts-sofar: \K[0-9]+' <<<"$pg" || echo 0)
+    errs=$(grep -oP 'errors: \K[0-9]+' <<<"$pg" | tail -1 || echo 0)
+    usec=$(grep -oP 'Result: OK: \K[0-9]+' <<<"$pg" || echo 0)
+fi
 run_cnt=$(delta run_cnt); run_ns=$(delta run_ns)
 ns_pkt=$(awk -v n="$run_ns" -v c="$run_cnt" 'BEGIN{ if (c>0) printf "%.2f", n/c; else print "" }')
 nft_ns=$(delta nft_ns); nft_calls=$(delta nft_calls)
@@ -112,15 +125,29 @@ cpu_total=$(delta cpu_total)
 cpu_busy_pct=$(pct "$(delta cpu_busy)" "$cpu_total")      # all CPUs of casual-lamb
 cpu_sirq_pct=$(pct "$(delta cpu_sirq)" "$cpu_total")
 expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && echo drop || echo accept)
+if [ "$POS" = mix ]; then
+    expected=mix
+    MISS_PCT=$(grep -oP '(^|,)miss:\K[0-9]+' <<<"$MIX" || echo 0)
+    [ "$CFG" = b0 ] && MISS_PCT=0                # B0 accepts everything
+    PORT=$(tr ':,' '-+' <<<"$MIX")               # the mix goes into the dst_port column, CSV-safe
+fi
 
 # 7. do the counts add up? sent = arrived on the test VLAN = forwarded (accept) or 0 forwarded (drop)
 in_pkts=$(delta in_pkts); fwd=$(delta fwd)
 tol=$(( COUNT * ${TOL_PCT:-1} / 100 )); [ "$tol" -lt 50 ] && tol=50
 problems=()
-[ "$sent" = "$COUNT" ] || problems+=("pktgen sent $sent of $COUNT")
+if [ "$POS" = mix ]; then                     # per-stream counts are rounded down: up to 1 packet per stream
+    [ $((COUNT - sent)) -ge 0 ] && [ $((COUNT - sent)) -le 8 ] || problems+=("pktgen sent $sent of $COUNT")
+else
+    [ "$sent" = "$COUNT" ] || problems+=("pktgen sent $sent of $COUNT")
+fi
 [ "$in_pkts" -lt $((sent - tol)) ] && problems+=("only $in_pkts of $sent arrived on enp0s25.3155 (lost before the firewall)")
 [ "$in_pkts" -gt $((sent + tol)) ] && problems+=("$in_pkts arrived on enp0s25.3155 for $sent sent (extra traffic)")
-if [ "$expected" = accept ]; then
+if [ "$expected" = mix ]; then
+    out_pkts=$(delta out_pkts); want=$(( sent * (100 - MISS_PCT) / 100 ))
+    [ "$out_pkts" -lt $((want - tol)) ] && problems+=("only $out_pkts of the $want accepted packets of the mix left casual-lamb")
+    [ "$out_pkts" -gt $((want + tol)) ] && problems+=("$out_pkts packets left casual-lamb for $want accepted in the mix")
+elif [ "$expected" = accept ]; then
     [ "$fwd" -lt $((in_pkts - tol)) ] && problems+=("only $fwd of $in_pkts forwarded on accept")
 else
     [ "$fwd" -gt "$tol" ] && problems+=("$fwd forwarded on drop")

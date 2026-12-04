@@ -10,6 +10,7 @@ One experiment:   python3 scripts/plot_steady.py steady_40890
 
 Distributions:    python3 scripts/plot_steady.py --cdf "10 rules" steady_40903:A steady_40907:B0 ... \
                                                     --cdf "1000 rules" steady_40914:A ... [--out delay_cdf.png]
+     a run can be narrowed to one stream of a traffic mix: steady_40950@9900:"A worst"
   -> one panel per --cdf group: the CDF of the per-packet delay of each run in it (reads
      <prefix>_packets.csv or <prefix>_packets.csv.gz), with the median, 99 % and mean in the legend
 
@@ -33,22 +34,27 @@ def rows(path):
     return list(csv.DictReader(open(path)))
 
 
-def packets(prefix):
+def packets(prefix, skip=0.0, port=None):
+    """per-packet delays of a run, leaving out the first <skip> seconds (start-up transient);
+    with port, only the packets to that destination port (one stream of a traffic mix)."""
     f = f"{prefix}_packets.csv"
     fh = open(f) if os.path.exists(f) else gzip.open(f + ".gz", "rt")
-    return [float(r["delay_us"]) for r in csv.DictReader(fh)]
+    return [float(r["delay_us"]) for r in csv.DictReader(fh)
+            if float(r["t_in_s"]) >= skip and (port is None or r.get("port") == str(port))]
 
 
-CONFIG_COLOR = {"A": "#c2571a", "B0": "#8c959f", "B1": "#8250df", "B2": "#2f6fb0"}
+CONFIG_COLOR = {"A": "#c2571a", "B0": "#8c959f", "B1": "#8250df", "B2": "#2f6fb0",
+                "best": "#2f6fb0", "middle": "#8250df", "worst": "#c2571a", "miss": "#8c959f"}
 
 
-def cdf(groups, out):
+def cdf(groups, out, skip):
     fig, ax = plt.subplots(1, len(groups), figsize=(4.4 * len(groups), 3.8), sharey=True, sharex=True, squeeze=False)
     xmax = 0.0
     for a, (title, runs) in zip(ax[0], groups):
         for spec in runs:
             prefix, label = spec.split(":", 1) if ":" in spec else (spec, spec)
-            d = sorted(packets(prefix))
+            prefix, port = prefix.split("@", 1) if "@" in prefix else (prefix, None)
+            d = sorted(packets(prefix, skip, port))
             n = len(d)
             med, p99, mean = d[n // 2], d[min(n - 1, int(0.99 * n))], st.mean(d)
             xmax = max(xmax, d[min(n - 1, int(0.999 * n))])          # same x axis for all panels, up to 99.9 %
@@ -58,7 +64,10 @@ def cdf(groups, out):
         a.legend(frameon=False, fontsize=7.5, loc="lower right")
     ax[0][0].set_xlim(0, xmax * 1.1)
     ax[0][0].set_ylabel("share of packets with at most this delay")
-    fig.tight_layout()
+    if skip:
+        fig.text(0.995, 0.005, f"first {skip:g} s of each run left out (start-up transient)", ha="right", va="bottom",
+                 fontsize=7, color=MUTED)
+    fig.tight_layout(rect=(0, 0.04 if skip else 0, 1, 1))
     fig.savefig(out, dpi=150)
     print(f"-> {out}")
 
@@ -141,9 +150,10 @@ if __name__ == "__main__":
     ap.add_argument("--cdf", nargs="+", action="append", metavar=("TITLE", "PREFIX:LABEL"),
                     help="one CDF panel: a title, then the runs as prefix:label (label starts with A/B0/B1/B2)")
     ap.add_argument("--out", default="delay_cdf.png", help="output file of --cdf")
+    ap.add_argument("--skip", type=float, default=1.0, help="--cdf: seconds at the start left out (default 1, 0 = none)")
     a, rest = ap.parse_known_args()
     if a.cdf:
-        cdf([(g[0], g[1:]) for g in a.cdf], a.out)
+        cdf([(g[0], g[1:]) for g in a.cdf], a.out, a.skip)
     elif a.sweep:
         sweep(a.prefix, a.ntas)
     else:
