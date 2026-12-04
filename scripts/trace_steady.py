@@ -26,7 +26,7 @@ out = card d00 / VLAN 3154; same port + same sequence number = same packet.
 Steady state (per run). The delay distribution can have several modes (e.g. CPU awake / asleep),
 so a single number such as the median of a window can jump between modes without anything
 changing; the test therefore compares whole distributions:
-  - flow balance: in every window, packets out = packets in, within max(2, 0.5 %)
+  - flow balance: in every window but the last, packets out = packets in, within max(2, 0.5 %)
   - same distribution: the delays of the first and the second half of the run differ by a
     Kolmogorov-Smirnov distance below 0.05 (largest gap between the two CDFs)
   - no drift: the linear trend of the delay over the whole run is below max(10 us, 5 % of the median)
@@ -162,7 +162,9 @@ def analyse(run, win_s, skip_s):
     # steady state: flow balance per window, same distribution in both halves, no drift
     last_partial = len(W) > 1 and W[-1]["n_in"] < 0.5 * max(w["n_in"] for w in W)   # last window only partly filled
     body_idx = [i for i in range(1, len(W) - (1 if last_partial else 0)) if W[i]["d"] and W[i]["n_in"] >= 10]
-    count_bad = [i for i in range(len(W) - (1 if last_partial else 0))
+    # the last window never counts: packets still in flight when the capture ends cannot be seen
+    # leaving (the NTAS capture can also stop a little before the run does)
+    count_bad = [i for i in range(len(W) - 1)
                  if W[i]["n_in"] >= 10 and abs(W[i]["n_out"] - W[i]["n_in"]) > max(2, 0.005 * W[i]["n_in"])]
     wmed = [pct(W[i]["d"], 50) for i in body_idx]
     body_med = st.median(wmed) if wmed else None
