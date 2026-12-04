@@ -3,7 +3,7 @@
 9271377a636ec838f292acca91765c22  scripts/hwinfo.sh
 f5f6b6b73aa49c79a1cab59bce6346e2  scripts/sweep.sh
 f6724deca1e22a6045c01ed320794da4  scripts/fwexp.sh
-db1be49a17aa4494992717688051f336  scripts/fw_stats.sh
+bfcfe1cfc46d4727ae3fdd2a5544768c  scripts/fw_stats.sh
 5a84a014d8789cf1f360afe1cff2d1a6  scripts/fw_setup.sh
 d0ec5d19604aa6363a9cfe6fcdb3e58f  scripts/config_a_setup.sh
 3a9b09f9645073ac46e996221e03b448  scripts/rule_generator.py

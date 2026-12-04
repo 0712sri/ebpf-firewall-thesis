@@ -21,7 +21,7 @@
 #   nic_missed        packets the NIC lost before the kernel saw them
 #   irqs              NIC interrupts (all CPUs): irqs per packet shows interrupt vs polling mode
 #   sn_drop sn_squeeze  /proc/net/softnet_stat: backlog drops, NAPI polls cut short (budget used up)
-#   nf_fwd            packets counted in netfilter's FORWARD chain (its rules + the policy)
+#   nf_fwd            packets that crossed netfilter's FORWARD chain (policy + rules with an action)
 # fwexp.sh reads it before and after the traffic and takes the difference.
 
 set -euo pipefail
@@ -103,8 +103,11 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
         irqs=$(awk '/enp0s25/{for(i=2;i<=NF;i++) if($i ~ /^[0-9]+$/) s+=$i} END{print s+0}' /proc/interrupts)
         sn_drop=0; sn_squeeze=0                               # /proc/net/softnet_stat (hex): backlog drops,
         while read -r _ d q _; do sn_drop=$((sn_drop + 0x$d)); sn_squeeze=$((sn_squeeze + 0x$q)); done < /proc/net/softnet_stat
-        # packets counted in netfilter's FORWARD chain: its rules + the policy
-        nf_fwd=$(iptables -L FORWARD -v -x -n 2>/dev/null | awk 'NR==1{gsub(/[^0-9 ]/," "); split($0,a," "); s=a[1]} NR>2{s+=$1} END{print s+0}')
+        # packets that crossed netfilter's FORWARD chain: the policy + rules with an action (jump,
+        # ACCEPT, DROP). Rules without an action only count and let the packet go on to the policy,
+        # so counting them too would count those packets twice
+        nf_fwd=$(iptables -L FORWARD -v -x -n 2>/dev/null | awk 'NR==1{gsub(/[^0-9 ]/," "); split($0,a," "); s=a[1]}
+                 NR>2 && $3 !~ /^(all|tcp|udp|icmp|[0-9]+)$/ {s+=$1} END{print s+0}')
         echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total nft_ns=$nft_ns nft_calls=$nft_calls in_pkts=$in_pkts out_pkts=$out_pkts nic_missed=$nic_missed irqs=$irqs sn_drop=$sn_drop sn_squeeze=$sn_squeeze nf_fwd=$nf_fwd"
         ;;
     freq)
