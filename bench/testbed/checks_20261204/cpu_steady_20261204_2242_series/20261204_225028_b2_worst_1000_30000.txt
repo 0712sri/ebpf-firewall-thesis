@@ -1,0 +1,11 @@
+t=37ms run_ns=1569 run_cnt=4 nft_ns=0 nft_calls=0 in_pkts=1126246332
+t=1091ms run_ns=30959260 run_cnt=6109 nft_ns=4520342 nft_calls=6405 in_pkts=1126253912
+t=2134ms run_ns=185131806 run_cnt=37776 nft_ns=26973064 nft_calls=38048 in_pkts=1126285183
+t=3188ms run_ns=341266530 run_cnt=69029 nft_ns=48928858 nft_calls=69317 in_pkts=1126316811
+t=4234ms run_ns=498464476 run_cnt=100614 nft_ns=71027986 nft_calls=100827 in_pkts=1126348138
+t=5276ms run_ns=654205303 run_cnt=131985 nft_ns=93096514 nft_calls=132266 in_pkts=1126379425
+t=6321ms run_ns=810325925 run_cnt=163269 nft_ns=114972714 nft_calls=163480 in_pkts=1126410758
+t=7369ms run_ns=965988987 run_cnt=194606 nft_ns=137014134 nft_calls=194876 in_pkts=1126442209
+t=8414ms run_ns=1123697752 run_cnt=226063 nft_ns=158982533 nft_calls=226271 in_pkts=1126473564
+t=9469ms run_ns=1282378591 run_cnt=257411 nft_ns=181014863 nft_calls=257691 in_pkts=1126505220
+t=10525ms run_ns=1440041763 run_cnt=289090 nft_ns=202625227 nft_calls=289368 in_pkts=1126536897

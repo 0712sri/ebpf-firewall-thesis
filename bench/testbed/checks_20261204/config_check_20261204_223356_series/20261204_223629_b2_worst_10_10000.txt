@@ -1,0 +1,3 @@
+t=8ms run_ns=1572 run_cnt=4 nft_ns=0 nft_calls=0 in_pkts=1118665421
+t=1019ms run_ns=628692 run_cnt=2971 nft_ns=0 nft_calls=0 in_pkts=1118668444
+t=2031ms run_ns=2737555 run_cnt=13094 nft_ns=0 nft_calls=0 in_pkts=1118678567
