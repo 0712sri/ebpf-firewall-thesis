@@ -2,8 +2,8 @@
 0e75ddf8611be8ec0e6ec9eafda1cb31  scripts/run.sh
 9271377a636ec838f292acca91765c22  scripts/hwinfo.sh
 f5f6b6b73aa49c79a1cab59bce6346e2  scripts/sweep.sh
-9d514b3b69fe2b32dd5fefae7cd23cb5  scripts/fwexp.sh
-6eb62d040d1fd8539583ff90216a976b  scripts/fw_stats.sh
+f6724deca1e22a6045c01ed320794da4  scripts/fwexp.sh
+db1be49a17aa4494992717688051f336  scripts/fw_stats.sh
 5a84a014d8789cf1f360afe1cff2d1a6  scripts/fw_setup.sh
 d0ec5d19604aa6363a9cfe6fcdb3e58f  scripts/config_a_setup.sh
 3a9b09f9645073ac46e996221e03b448  scripts/rule_generator.py
@@ -17,9 +17,10 @@ ab7e1f4fd59b41f56fed1b6a6a5876d9  rules/config_a_10.rules
 a2061adcc592bdd5975d6afee08bf55f  rules/config_a_100.rules
 2af427ae9bab09caa43fa5b9fbf44430  rules/config_a_1000.rules
 4b1702d24045c09f583fa1eaf1472c44  scripts/analyze.py
-a00c3525dfd628a09f52370ebe7e4979  scripts/srinika_ntas.sh
+5388981c05b6326b299e5136eafcff10  scripts/srinika_ntas.sh
 4d12c320f45c274445f0783c3d585f43  scripts/prog_info.sh
 ad3258cf9a8d5c30b90d259e8d444705  src/nft_timer.bpf.c
 ec11fd67476fcff0fcead7504741e8e9  scripts/pktgen_sender.sh
 19691cc100ebedbea50f4adf30c901c1  scripts/demo.sh
 ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
+e5354f7ce0cf94c50be2630b40bd6292  scripts/lamb_env.sh

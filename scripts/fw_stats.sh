@@ -17,6 +17,11 @@
 #   cpu_busy cpu_sirq cpu_total   CPU time of all CPUs from /proc/stat (jiffies):
 #                     busy = user+nice+system+irq+softirq, sirq = softirq
 #                     (packet processing runs in softirq), total = all states
+#   in_pkts out_pkts  packets received on the test VLAN from apt-kitten / sent on the VLAN to gecko
+#   nic_missed        packets the NIC lost before the kernel saw them
+#   irqs              NIC interrupts (all CPUs): irqs per packet shows interrupt vs polling mode
+#   sn_drop sn_squeeze  /proc/net/softnet_stat: backlog drops, NAPI polls cut short (budget used up)
+#   nf_fwd            packets counted in netfilter's FORWARD chain (its rules + the policy)
 # fwexp.sh reads it before and after the traffic and takes the difference.
 
 set -euo pipefail
@@ -90,7 +95,17 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
             nft_calls=$(grep -oP 'k1=\K[0-9]+' <<<"$d" || echo 0)
         fi
         read -r cpu_busy cpu_sirq cpu_total < <(awk '/^cpu /{b=$2+$3+$4+$7+$8; print b, $8, b+$5+$6+$9}' /proc/stat)
-        echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total nft_ns=$nft_ns nft_calls=$nft_calls"
+        # path counters (Patrik, 4 Dec): where every packet went, independent of our programs
+        stat() { cat "/sys/class/net/$1/statistics/$2" 2>/dev/null || echo 0; }
+        in_pkts=$(stat "$IFACE_IN" rx_packets)                # arrived on the test VLAN from apt-kitten
+        out_pkts=$(stat enp0s25.3154 tx_packets)              # left on the VLAN to smooth-gecko
+        nic_missed=$(stat enp0s25 rx_missed_errors)           # lost in the NIC before the kernel saw them
+        irqs=$(awk '/enp0s25/{for(i=2;i<=NF;i++) if($i ~ /^[0-9]+$/) s+=$i} END{print s+0}' /proc/interrupts)
+        sn_drop=0; sn_squeeze=0                               # /proc/net/softnet_stat (hex): backlog drops,
+        while read -r _ d q _; do sn_drop=$((sn_drop + 0x$d)); sn_squeeze=$((sn_squeeze + 0x$q)); done < /proc/net/softnet_stat
+        # packets counted in netfilter's FORWARD chain: its rules + the policy
+        nf_fwd=$(iptables -L FORWARD -v -x -n 2>/dev/null | awk 'NR==1{gsub(/[^0-9 ]/," "); split($0,a," "); s=a[1]} NR>2{s+=$1} END{print s+0}')
+        echo "run_ns=$run_ns run_cnt=$run_cnt accept=$accept drop=$drop tcfail=$tcfail a_accept=$a_accept a_drop=$a_drop fwd=$fwd cpus=$cpus cpu_busy=$cpu_busy cpu_sirq=$cpu_sirq cpu_total=$cpu_total nft_ns=$nft_ns nft_calls=$nft_calls in_pkts=$in_pkts out_pkts=$out_pkts nic_missed=$nic_missed irqs=$irqs sn_drop=$sn_drop sn_squeeze=$sn_squeeze nf_fwd=$nf_fwd"
         ;;
     freq)
         # Samples the CPU clock of every core 2x per second for <secs> (run it DURING

@@ -34,8 +34,12 @@ echo "[ntas] exp=${EXPID:-?} run=${RUNID:-?} key=${KEYID:-?} repo=$(git rev-pars
 #   TRACE_NFT=1        also time iptables (netfilter timer)
 #   PKT_SIZES=64,imix  64-byte and IMIX packets, interleaved
 #   DURATION=2         seconds of traffic per run (default 10; shorter = smaller traces)
+#   STRICT=0           count checks only warn (overload runs, where packet loss is the result)
+#   TOL_PCT=1          tolerance of the count checks, % of the packets sent
+#   ALLOW_FOREIGN=1    iptables rules that are not ours only warn
+#   GECKO_CHECK=0      skip the smooth-gecko reachability check
 #   e.g. srinika_ntas.sh TRACE_NFT=1 run all 1 10,100,1000
-while [[ "${1:-}" =~ ^(TRACE_NFT|PKT_SIZES|DURATION)=([A-Za-z0-9,]+)$ ]]; do
+while [[ "${1:-}" =~ ^(TRACE_NFT|PKT_SIZES|DURATION|STRICT|TOL_PCT|ALLOW_FOREIGN|GECKO_CHECK)=([A-Za-z0-9,]+)$ ]]; do
     export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]//,/ }"
     echo "[ntas] ${BASH_REMATCH[1]}=${BASH_REMATCH[2]}" | tee -a "$LOG"
     shift

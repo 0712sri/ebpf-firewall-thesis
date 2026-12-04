@@ -4,11 +4,21 @@
 # Usage: bash fwexp.sh <a|b0|b1|b2> <best|middle|worst|miss> [pps] [count] [pkt_size] [rules]
 #   e.g. bash fwexp.sh b2 best 30000 300000
 #
-#   1. sets up the config on casual-lamb       (fw_setup.sh)
-#   2. reads the counters                      (fw_stats.sh read)
-#   3. sends the traffic from here             (pktgen_sender.sh)
-#   4. reads the counters again, prints ONE CSV line (also appended to results)
-#   5. always cleans up: config off — even on error / Ctrl+C
+#   1. checks that casual-lamb and smooth-gecko are reachable          (else ERROR)
+#   2. cleans casual-lamb: Docker stopped + disabled, its rules removed (lamb_env.sh clean)
+#   3. sets up the config on casual-lamb                                (fw_setup.sh)
+#   4. verifies that only this config is loaded, nothing else           (lamb_env.sh verify)
+#   5. zeroes the counters, reads them                                  (lamb_env.sh zero, fw_stats.sh read)
+#   6. sends the traffic from here                                      (pktgen_sender.sh)
+#   7. reads the counters again and checks that they add up             (sent = arrived = forwarded/dropped)
+#   8. prints ONE CSV line (also appended to results)
+#   9. always cleans up: config off, then verifies nothing of ours is left — even on error / Ctrl+C
+#   SUCCESS only if every step and check passed; otherwise ERROR lines and FAILURE (exit 1).
+#
+# Switches (environment): STRICT=0  count checks only warn (overload runs, where loss is the result)
+#                         TOL_PCT=1 tolerance of the count checks, % of the packets sent
+#                         ALLOW_FOREIGN=1  rules that are not ours only warn
+#                         GECKO_CHECK=0    skip the smooth-gecko reachability check
 #
 # NTAS: select streams 010000010201 + 010000010202 to also get the MP captures.
 
@@ -35,16 +45,41 @@ case "$POS" in
 esac
 case "$CFG" in a|b0|b1|b2) ;; *) echo "config must be a|b0|b1|b2"; exit 1 ;; esac
 
-lamb() { ssh -n -o BatchMode=yes "$LAMB" "cd $REPO && $*"; }   # -n: never read our stdin
+lamb() { ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$LAMB" "cd $REPO && $*"; }   # -n: never read our stdin
+err()  { echo "ERROR: $*"; exit 1; }
+GECKO_IP=10.35.4.4                           # smooth-gecko on the outgoing VLAN
 
-FQ=$(mktemp); FQ_PID=
-cleanup() { rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; rm -f "$FQ"
-            lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true; [ $rc -eq 0 ] || echo FAILURE; }
+FQ=$(mktemp); FQ_PID=; DONE=0; CHECK=ok
+cleanup() {
+    rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; rm -f "$FQ"
+    lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true
+    # 9. nothing of ours may be left on casual-lamb
+    if ! lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} bash scripts/lamb_env.sh verify off"; then
+        echo "ERROR: casual-lamb is not clean after the run"; rc=1
+    fi
+    if [ $rc -eq 0 ] && [ $DONE = 1 ]; then echo SUCCESS; else echo FAILURE; rc=1; fi
+    exit $rc
+}
 trap cleanup EXIT
 
-# 1. config
+# 1. reachability: casual-lamb over the control network, smooth-gecko from casual-lamb
+lamb true >/dev/null 2>&1 || err "casual-lamb is not reachable over ssh ($LAMB)"
+if [ "${GECKO_CHECK:-1}" = 1 ]; then
+    lamb "ping -c 2 -W 2 $GECKO_IP >/dev/null" || err "smooth-gecko ($GECKO_IP) does not answer from casual-lamb"
+fi
+
+# 2. clean the environment (Docker off and its rules removed; agreed with Patrik)
+lamb "sudo bash scripts/lamb_env.sh clean"
+
+# 3. config
 lamb "sudo bash scripts/fw_setup.sh $CFG $RULES $TRACE"
 lamb "sudo bash scripts/fw_stats.sh prep $PORT"
+
+# 4. only this config is loaded, nothing else
+lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} bash scripts/lamb_env.sh verify $CFG" || err "casual-lamb is not in the expected state"
+
+# 5. zero the counters (bpf_stats cannot be zeroed: every counter is also read before and after)
+lamb "sudo bash scripts/lamb_env.sh zero"
 
 # 2.-4. before / traffic / after
 before=$(lamb "sudo bash scripts/fw_stats.sh read")
@@ -77,14 +112,36 @@ cpu_busy_pct=$(pct "$(delta cpu_busy)" "$cpu_total")      # all CPUs of casual-l
 cpu_sirq_pct=$(pct "$(delta cpu_sirq)" "$cpu_total")
 expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && echo drop || echo accept)
 
-header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call"
-line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$(delta fwd),$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq"),$nft_ns,$nft_calls,$nft_ns_call"
+# 7. do the counts add up? sent = arrived on the test VLAN = forwarded (accept) or 0 forwarded (drop)
+in_pkts=$(delta in_pkts); fwd=$(delta fwd)
+tol=$(( COUNT * ${TOL_PCT:-1} / 100 )); [ "$tol" -lt 50 ] && tol=50
+problems=()
+[ "$sent" = "$COUNT" ] || problems+=("pktgen sent $sent of $COUNT")
+[ "$in_pkts" -lt $((sent - tol)) ] && problems+=("only $in_pkts of $sent arrived on enp0s25.3155 (lost before the firewall)")
+[ "$in_pkts" -gt $((sent + tol)) ] && problems+=("$in_pkts arrived on enp0s25.3155 for $sent sent (extra traffic)")
+if [ "$expected" = accept ]; then
+    [ "$fwd" -lt $((in_pkts - tol)) ] && problems+=("only $fwd of $in_pkts forwarded on accept")
+else
+    [ "$fwd" -gt "$tol" ] && problems+=("$fwd forwarded on drop")
+fi
+if [ ${#problems[@]} -gt 0 ]; then
+    CHECK=$(IFS=';'; echo "${problems[*]}" | tr ',' ' ')
+    for p in "${problems[@]}"; do
+        if [ "${STRICT:-1}" = 1 ]; then echo "ERROR: $p"; else echo "WARNING: $p (STRICT=0)"; fi
+    done
+fi
 
+header="timestamp,rep,config,rules,position,dst_port,expected,pps,pkt_size,sent,pktgen_errors,pktgen_usec,fwd,accept,drop,tcfail,a_accept,a_drop,run_cnt,run_ns,ns_per_pkt,cpu_busy_pct,cpu_softirq_pct,cpus,pkt_cpu,pkt_cpu_mhz,deep_idle_pct,mhz_all,nft_ns,nft_calls,nft_ns_per_call,in_pkts,out_pkts,nic_missed,irqs,sn_drop,sn_squeeze,nf_fwd,check"
+line="$(date +%Y%m%d_%H%M%S),$REP,$CFG,$RULES,$POS,$PORT,$expected,$PPS,$PKT_SIZE,$sent,$errs,$usec,$fwd,$(delta accept),$(delta drop),$(delta tcfail),$(delta a_accept),$(delta a_drop),$run_cnt,$run_ns,$ns_pkt,$cpu_busy_pct,$cpu_sirq_pct,$(get cpus "$after"),$(get pkt_cpu "$fq"),$(get pkt_cpu_mhz "$fq"),$(get deep_idle_pct "$fq"),$(get mhz_all "$fq"),$nft_ns,$nft_calls,$nft_ns_call,$in_pkts,$(delta out_pkts),$(delta nic_missed),$(delta irqs),$(delta sn_drop),$(delta sn_squeeze),$(delta nf_fwd),$CHECK"
+
+# 8. one CSV line. A results file with the old (shorter) header is left alone: new rows go to *_v2.csv
 mkdir -p "$(dirname "$RESULTS")"
+if [ -f "$RESULTS" ] && [ "$(head -1 "$RESULTS")" != "$header" ]; then RESULTS=${RESULTS%.csv}_v2.csv; fi
 [ -f "$RESULTS" ] || echo "$header" > "$RESULTS"
 echo "$line" >> "$RESULTS"
 echo "$header"
 echo "$line"
+if [ "$CHECK" != ok ] && [ "${STRICT:-1}" = 1 ]; then echo "RESULT=CHECK_FAILED"; exit 1; fi
 echo "RESULT=OK"
-echo "SUCCESS"
+DONE=1                                       # SUCCESS is printed by cleanup, after the clean-up check
 
