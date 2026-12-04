@@ -27,3 +27,5 @@ e5354f7ce0cf94c50be2630b40bd6292  scripts/lamb_env.sh
 2480081a3a3b1d8fe5fe67b49346057a  scripts/trace_steady.py
 9b8245387319c63f7a4e8fff4cac38a8  scripts/plot_steady.py
 36bcdc9edd0d3e0dcc62ff0bdb691f71  scripts/pktgen_mix.sh
+a829a88bb727f4cf517576f4c5d9f515  scripts/config_check.sh
+8deb2da4e4dc3e98c832ff9ae07890b1  scripts/live_view.sh
