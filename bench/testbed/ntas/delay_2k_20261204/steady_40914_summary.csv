@@ -1,0 +1,2 @@
+run,port,packets_in,packets_out,matched,lost,duration_s,rate_in_pps,min_us,p1_us,median_us,p99_us,max_us,gap_in_median_us,gap_out_median_us,back_to_back_pct,burst_mean_pkts,burst_max_pkts,windows,first_window_median_us,body_median_us,window_median_max_dev_pct,halves_diff_pct,transient_first_window,steady,reason
+1,9900,59998,59998,59998,0,29.999,1999.966,71.466,96.202,265.300,355.840,1412.809,500.024,551.283,0.000,1,1,30,279.069,258.505,17.016,2.801,False,False,window medians deviate up to 17 %
