@@ -1,0 +1,2 @@
+run,port,packets_in,packets_out,matched,lost,duration_s,rate_in_pps,min_us,p1_us,median_us,p99_us,max_us,gap_in_median_us,gap_out_median_us,back_to_back_pct,burst_mean_pkts,burst_max_pkts,windows,first_window_median_us,body_median_us,window_median_max_dev_pct,halves_diff_pct,transient_first_window,steady,reason
+1,9900,200000,200000,200000,0,10.000,20000.105,50.425,103.474,215.411,349.581,485.361,50.008,7.034,82.115,5.591,18,10,215.292,215.471,0.277,0.069,False,True,ok
