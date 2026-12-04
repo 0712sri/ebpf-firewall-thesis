@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""scripts/plot_steady.py - plots of trace_steady.py's output (laptop, needs matplotlib).
+
+One experiment:   python3 scripts/plot_steady.py steady_40890
+  -> steady_40890.png, four panels:
+     a) delay against sequence number, first 400 packets after the first second (the sawtooth)
+     b) delay against arrival time, the whole run (trend? = steady state)
+     c) median and 99 % delay per window
+     d) packets in and out per window
+
+Rate sweep:       python3 scripts/plot_steady.py --sweep steady_40890 steady_40891 ... [--ntas ntas_v2.csv]
+  -> rate_sweep.png: median/99 % delay, back-to-back departures and burst length against the
+     sending rate; with --ntas also NIC interrupts per packet (irqs / in_pkts of the runs at that rate)
+"""
+import argparse, csv, statistics as st
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+INK, MUTED, GRID = "#1f2328", "#6e7781", "#d0d7de"
+C_MED, C_P99, C_IN, C_OUT = "#2f6fb0", "#c2571a", "#2f6fb0", "#8250df"
+plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK, "xtick.color": MUTED,
+                     "ytick.color": MUTED, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+                     "axes.spines.top": False, "axes.spines.right": False})
+
+
+def rows(path):
+    return list(csv.DictReader(open(path)))
+
+
+def one(prefix):
+    P = [r for r in rows(f"{prefix}_packets.csv") if r["run"] == "1"]
+    W = [r for r in rows(f"{prefix}_windows.csv") if r["run"] == "1"]
+    S = rows(f"{prefix}_summary.csv")[0]
+    fig, ax = plt.subplots(2, 2, figsize=(11, 6.5))
+    fig.suptitle(f"{prefix}: {float(S['rate_in_pps']):.0f} pps, median {float(S['median_us']):.0f} µs, "
+                 f"99 % {float(S['p99_us']):.0f} µs, steady: {'yes' if S['steady'] == 'True' else 'no'} "
+                 f"({S['reason']})", fontsize=10, color=INK)
+
+    a = ax[0][0]
+    z = [r for r in P if float(r["t_in_s"]) >= 1.0][:400]
+    a.plot([int(r["seq"]) for r in z], [float(r["delay_us"]) for r in z], color=C_MED, lw=1.2, marker="o", ms=2.5)
+    a.set(title="a) Delay per packet (400 packets after the first second)", xlabel="sequence number", ylabel="delay (µs)")
+
+    a = ax[0][1]
+    step = max(1, len(P) // 20000)                       # at most ~20 000 dots
+    a.scatter([float(r["t_in_s"]) for r in P[::step]], [float(r["delay_us"]) for r in P[::step]], s=1, color=C_MED, alpha=0.4, lw=0)
+    a.set(title="b) Delay against arrival time (whole run)", xlabel="arrival time (s)", ylabel="delay (µs)")
+
+    a = ax[1][0]
+    t = [float(w["t_start_s"]) for w in W if w["median_us"]]
+    a.plot(t, [float(w["median_us"]) for w in W if w["median_us"]], color=C_MED, lw=2, marker="o", ms=4, label="median")
+    a.plot(t, [float(w["p99_us"]) for w in W if w["p99_us"]], color=C_P99, lw=2, marker="o", ms=4, label="99 %")
+    a.set(title="c) Delay per window", xlabel="window start (s)", ylabel="delay (µs)", ylim=(0, None))
+    a.legend(frameon=False)
+
+    a = ax[1][1]
+    t = [float(w["t_start_s"]) for w in W]
+    width = 0.35 * (t[1] - t[0] if len(t) > 1 else 1)
+    a.bar([x - width / 2 for x in t], [int(w["packets_in"]) for w in W], width=width, color=C_IN, label="in")
+    a.bar([x + width / 2 for x in t], [int(w["packets_out"]) for w in W], width=width, color=C_OUT, label="out")
+    top = max([int(w["packets_in"]) for w in W] + [int(w["packets_out"]) for w in W] + [1])
+    a.set(title="d) Packets in and out per window", xlabel="window start (s)", ylabel="packets", ylim=(0, top * 1.25))
+    a.legend(frameon=False, ncol=2, loc="upper center")
+
+    fig.tight_layout()
+    fig.savefig(f"{prefix}.png", dpi=150)
+    print(f"-> {prefix}.png")
+
+
+def sweep(prefixes, ntas):
+    S = sorted((rows(f"{p}_summary.csv")[0] for p in prefixes), key=lambda s: float(s["rate_in_pps"]))
+    rate = [float(s["rate_in_pps"]) / 1000 for s in S]
+    panels = 4 if ntas else 3
+    fig, ax = plt.subplots(1, panels, figsize=(3.6 * panels, 3.4))
+    a = ax[0]
+    a.plot(rate, [float(s["median_us"]) for s in S], color=C_MED, lw=2, marker="o", ms=5, label="median")
+    a.plot(rate, [float(s["p99_us"]) for s in S], color=C_P99, lw=2, marker="o", ms=5, label="99 %")
+    a.set(title="Delay", xlabel="sending rate (k pps)", ylabel="µs", ylim=(0, None)); a.legend(frameon=False)
+    a = ax[1]
+    a.plot(rate, [float(s["back_to_back_pct"]) for s in S], color=C_MED, lw=2, marker="o", ms=5)
+    a.set(title="Back-to-back departures", xlabel="sending rate (k pps)", ylabel="% of departures", ylim=(0, 100))
+    a = ax[2]
+    a.plot(rate, [float(s["burst_mean_pkts"]) for s in S], color=C_MED, lw=2, marker="o", ms=5)
+    a.set(title="Mean burst length", xlabel="sending rate (k pps)", ylabel="packets", ylim=(0, None))
+    if ntas:
+        R = [r for r in rows(ntas) if r.get("irqs") and int(r.get("in_pkts") or 0) > 0]
+        by = {}
+        for r in R:
+            by.setdefault(int(r["pps"]), []).append(int(r["irqs"]) / int(r["in_pkts"]))
+        x = sorted(by)
+        a = ax[3]
+        a.plot([k / 1000 for k in x], [st.mean(by[k]) for k in x], color=C_MED, lw=2, marker="o", ms=5)
+        a.axhline(1, color=MUTED, lw=1, ls="--")
+        a.set(title="NIC interrupts per packet", xlabel="sending rate (k pps)", ylabel="interrupts / packet", ylim=(0, None))
+    fig.tight_layout()
+    fig.savefig("rate_sweep.png", dpi=150)
+    print("-> rate_sweep.png")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("prefix", nargs="+", help="output prefix(es) of trace_steady.py")
+    ap.add_argument("--sweep", action="store_true", help="one rate-sweep figure from several experiments")
+    ap.add_argument("--ntas", help="ntas_v2.csv, for interrupts per packet in the rate sweep")
+    a = ap.parse_args()
+    if a.sweep:
+        sweep(a.prefix, a.ntas)
+    else:
+        for p in a.prefix:
+            one(p)

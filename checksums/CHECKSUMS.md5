@@ -24,3 +24,5 @@ ec11fd67476fcff0fcead7504741e8e9  scripts/pktgen_sender.sh
 19691cc100ebedbea50f4adf30c901c1  scripts/demo.sh
 ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
 e5354f7ce0cf94c50be2630b40bd6292  scripts/lamb_env.sh
+6e9b63855f300f3e46684101faf909fa  scripts/trace_steady.py
+e7e4e00b48984e42c381857e63898612  scripts/plot_steady.py
