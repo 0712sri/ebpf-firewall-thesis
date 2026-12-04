@@ -23,7 +23,7 @@ ad3258cf9a8d5c30b90d259e8d444705  src/nft_timer.bpf.c
 e98a06eddf05d301e6b50de047a7cd9e  scripts/pktgen_sender.sh
 19691cc100ebedbea50f4adf30c901c1  scripts/demo.sh
 ce0a373b18c8c6ec4a38b26756293105  scripts/trace_delay.py
-e5354f7ce0cf94c50be2630b40bd6292  scripts/lamb_env.sh
+782438d398ffcf2f3f9571de5c895f78  scripts/lamb_env.sh
 11caaf3da69e00bef5c6a0a9968d25bd  scripts/trace_steady.py
 9b8245387319c63f7a4e8fff4cac38a8  scripts/plot_steady.py
 36bcdc9edd0d3e0dcc62ff0bdb691f71  scripts/pktgen_mix.sh

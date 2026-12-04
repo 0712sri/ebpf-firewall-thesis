@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # scripts/lamb_env.sh — control the environment on casual-lamb around every run (Patrik, 4 Dec)
 #
-# Usage: sudo bash scripts/lamb_env.sh clean            # stop + disable Docker, remove its leftover rules
+# Usage: sudo bash scripts/lamb_env.sh clean            # stop + disable Docker, remove its leftover rules,
+#                                                       #   its empty nat/raw tables and the NAT/conntrack modules
 #        sudo bash scripts/lamb_env.sh verify <cfg>     # only our config is loaded, nothing else
 #                                                       #   cfg = a|b0|b1|b2, or off = nothing of ours left
 #                                                       #   ALLOW_FOREIGN=1: rules that are not ours only warn
@@ -51,8 +52,20 @@ clean() {
             done
         done
     done
+    # Docker also leaves empty nat (and raw) tables. Empty nat chains keep the NAT and conntrack
+    # modules loaded (approved by Patrik, 4 Dec: remove them). Only tables WITHOUT rules are deleted.
+    local fam name
+    for fam in ip ip6; do for name in nat raw mangle; do
+        nft list table "$fam" "$name" >/dev/null 2>&1 || continue
+        if [ -z "$(nft list table "$fam" "$name" | grep -vE '^[[:space:]]*(table |chain |type |[}]|$)')" ]; then
+            nft delete table "$fam" "$name" 2>/dev/null || true
+        fi
+    done; done
+    modprobe -r xt_MASQUERADE xt_nat nft_chain_nat nf_nat xt_conntrack nf_conntrack_netlink nf_conntrack 2>/dev/null || true
     echo "clean: docker $(systemctl is-active docker 2>/dev/null || true)/$(systemctl is-enabled docker 2>/dev/null || true)," \
-         "foreign rules left: $(foreign_rules | grep -c . || true)"
+         "foreign rules left: $(foreign_rules | grep -c . || true)," \
+         "nft tables: $(nft list tables 2>/dev/null | awk '{print $2"/"$3}' | paste -sd' ' -)," \
+         "conntrack $(lsmod | grep -q '^nf_conntrack ' && echo loaded || echo off)"
 }
 
 verify() {
@@ -107,7 +120,8 @@ verify() {
     esac
 
     if [ ${#bad[@]} -eq 0 ]; then
-        echo "verify $cfg: OK (FORWARD policy $pol, ingress ${ing:-none}, egress ${eg:-none}, docker $(systemctl is-active docker 2>/dev/null || true))"
+        echo "verify $cfg: OK (FORWARD policy $pol, ingress ${ing:-none}, egress ${eg:-none}, docker $(systemctl is-active docker 2>/dev/null || true)," \
+             "conntrack $(lsmod | grep -q '^nf_conntrack ' && echo loaded || echo off))"
     else
         echo "verify $cfg: FAILED"; printf '  - %s\n' "${bad[@]}"; exit 1
     fi
