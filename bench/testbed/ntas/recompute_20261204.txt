@@ -1,0 +1,55 @@
+40877 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 193.2 us, p99 483.8 us | back-to-back 83 %, bursts 6.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40878 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 195.0 us, p99 344.7 us | back-to-back 84 %, bursts 6.1 pkts on average | steady: YES (ok) [first 1 s left out]
+40879 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 195.9 us, p99 344.8 us | back-to-back 84 %, bursts 6.2 pkts on average | steady: YES (ok) [first 1 s left out]
+40880 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 195.5 us, p99 344.8 us | back-to-back 84 %, bursts 6.1 pkts on average | steady: YES (ok) [first 1 s left out]
+40881 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 192.0 us, p99 344.8 us | back-to-back 78 %, bursts 4.6 pkts on average | steady: YES (ok) [first 1 s left out]
+40882 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 197.9 us, p99 467.7 us | back-to-back 83 %, bursts 6.0 pkts on average | steady: NO (delay drifts +28 us over the run) [first 1 s left out]
+40883 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 199.7 us, p99 355.4 us | back-to-back 84 %, bursts 6.1 pkts on average | steady: NO (delay drifts -13 us over the run) [first 1 s left out]
+40884 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 199.0 us, p99 345.3 us | back-to-back 83 %, bursts 6.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40885 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 751.0 us, p99 10397.9 us | back-to-back 9 %, bursts 1.1 pkts on average | steady: NO (halves differ (KS 0.188); delay drifts -495 us over the run) [first 1 s left out], first window is a transient
+40886 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 200.3 us, p99 1088.9 us | back-to-back 84 %, bursts 6.1 pkts on average | steady: NO (halves differ (KS 0.052); delay drifts +93 us over the run) [first 1 s left out]
+40887 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 299.2 us, p99 2251.3 us | back-to-back 85 %, bursts 6.9 pkts on average | steady: NO (delay drifts -24 us over the run) [first 1 s left out]
+40888 run 1: port 9900, 60000 in, 60000 matched, 30001 pps | delay median 246.3 us, p99 415.8 us | back-to-back 84 %, bursts 6.3 pkts on average | steady: YES (ok) [first 1 s left out]
+40897 run 1: port 9900, 10000 in, 10000 matched, 1000 pps | delay median 287.9 us, p99 328.5 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: NO (halves differ (KS 0.075)) [first 1 s left out], first window is a transient
+40898 run 1: port 9900, 20000 in, 20000 matched, 2000 pps | delay median 276.6 us, p99 328.5 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40899 run 1: port 9900, 50000 in, 50000 matched, 5000 pps | delay median 185.3 us, p99 313.2 us | back-to-back 26 %, bursts 1.3 pkts on average | steady: YES (ok) [first 1 s left out]
+40900 run 1: port 9900, 100000 in, 100000 matched, 10000 pps | delay median 205.2 us, p99 325.1 us | back-to-back 64 %, bursts 2.7 pkts on average | steady: YES (ok) [first 1 s left out]
+40901 run 1: port 9900, 200000 in, 200000 matched, 20000 pps | delay median 215.5 us, p99 349.7 us | back-to-back 82 %, bursts 5.6 pkts on average | steady: YES (ok) [first 1 s left out]
+40902 run 1: port 9900, 300000 in, 300000 matched, 30000 pps | delay median 195.3 us, p99 344.7 us | back-to-back 87 %, bursts 8.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40903 run 1: port 9900, 59998 in, 59998 matched, 2000 pps | delay median 276.7 us, p99 329.4 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40904 run 1: port 9900, 59997 in, 59997 matched, 2000 pps | delay median 276.7 us, p99 329.3 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40905 run 1: port 9900, 59998 in, 59998 matched, 2000 pps | delay median 276.8 us, p99 328.6 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40906 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.7 us, p99 328.7 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40907 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.7 us, p99 328.7 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40908 run 1: port 9900, 59984 in, 59984 matched, 1999 pps | delay median 276.7 us, p99 328.8 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40909 run 1: port 9900, 59992 in, 59992 matched, 2000 pps | delay median 276.8 us, p99 329.4 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40910 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.8 us, p99 329.0 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40911 run 1: port 9900, 59993 in, 59993 matched, 2000 pps | delay median 276.7 us, p99 328.9 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40912 run 1: port 9900, 59999 in, 59999 matched, 2000 pps | delay median 276.7 us, p99 329.7 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40913 run 1: port 9900, 59994 in, 59994 matched, 2000 pps | delay median 276.8 us, p99 330.6 us | back-to-back 1 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40914 run 1: port 9900, 59998 in, 59998 matched, 2000 pps | delay median 264.5 us, p99 355.8 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40915 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.7 us, p99 328.7 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40916 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.9 us, p99 354.1 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40917 run 1: port 9900, 60000 in, 60000 matched, 2000 pps | delay median 276.9 us, p99 331.3 us | back-to-back 0 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40918 run 1: port 5500, 300000 in, 225000 matched, 29789 pps | delay median 314.7 us, p99 526.1 us | back-to-back 3 %, bursts 1.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40919 run 1: port 9999, 300000 in, 300000 matched, 29810 pps | delay median 205.6 us, p99 351.8 us | back-to-back 86 %, bursts 6.9 pkts on average | steady: YES (ok) [first 1 s left out]
+40920 run 1: port 5500, 300000 in, 225000 matched, 29786 pps | delay median 240.8 us, p99 434.9 us | back-to-back 79 %, bursts 4.7 pkts on average | steady: YES (ok) [first 1 s left out]
+40921 run 1: port 5500, 263621 in, 197627 matched, 29854 pps | delay median 238.5 us, p99 405.7 us | back-to-back 80 %, bursts 5.0 pkts on average | steady: YES (ok) [first 1 s left out]
+40922 run 1: port 9999, 60000 in, 45000 matched, 1996 pps | delay median 350.7 us, p99 423.6 us | back-to-back 22 %, bursts 1.3 pkts on average | steady: YES (ok) [first 1 s left out]
+40923 run 1: port 80, 59996 in, 59996 matched, 1995 pps | delay median 325.8 us, p99 365.3 us | back-to-back 75 %, bursts 4.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40924 run 1: port 80, 59994 in, 44996 matched, 1995 pps | delay median 313.3 us, p99 353.5 us | back-to-back 33 %, bursts 1.5 pkts on average | steady: NO (halves differ (KS 0.128)) [first 1 s left out], first window is a transient
+40925 run 1: port 9999, 59996 in, 44997 matched, 1996 pps | delay median 349.9 us, p99 389.8 us | back-to-back 67 %, bursts 3.0 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40926 run 1: port 5500, 299966 in, 224921 matched, 29804 pps | delay median 328.5 us, p99 10316.6 us | back-to-back 19 %, bursts 1.2 pkts on average | steady: NO (delay drifts -93 us over the run) [first 1 s left out]
+40927 run 1: port 80, 299989 in, 299989 matched, 29760 pps | delay median 203.1 us, p99 363.1 us | back-to-back 85 %, bursts 6.7 pkts on average | steady: YES (ok) [first 1 s left out]
+40928 run 1: port 5500, 299817 in, 224841 matched, 29767 pps | delay median 250.0 us, p99 1413.5 us | back-to-back 79 %, bursts 4.7 pkts on average | steady: NO (delay drifts +75 us over the run) [first 1 s left out]
+40929 run 1: port 80, 300000 in, 225000 matched, 29761 pps | delay median 226.0 us, p99 406.8 us | back-to-back 78 %, bursts 4.6 pkts on average | steady: YES (ok) [first 1 s left out]
+40930 run 1: port 5500, 60000 in, 45000 matched, 1994 pps | delay median 289.4 us, p99 366.3 us | back-to-back 6 %, bursts 1.1 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40931 run 1: port 9900, 60000 in, 60000 matched, 1993 pps | delay median 271.8 us, p99 329.9 us | back-to-back 24 %, bursts 1.3 pkts on average | steady: YES (ok) [first 1 s left out]
+40932 run 1: port 9900, 60000 in, 45000 matched, 1992 pps | delay median 289.6 us, p99 358.9 us | back-to-back 16 %, bursts 1.2 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40933 run 1: port 80, 60000 in, 45000 matched, 1993 pps | delay median 286.3 us, p99 370.4 us | back-to-back 15 %, bursts 1.2 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40934 run 1: port 5500, 299986 in, 224989 matched, 9987 pps | delay median 260.0 us, p99 460.6 us | back-to-back 19 %, bursts 1.2 pkts on average | steady: YES (ok) [first 1 s left out], first window is a transient
+40935 run 1: port 5500, 449998 in, 337499 matched, 14978 pps | delay median 294.9 us, p99 448.5 us | back-to-back 21 %, bursts 1.3 pkts on average | steady: YES (ok) [first 1 s left out]
+40936 run 1: port 80, 599854 in, 449892 matched, 19947 pps | delay median 294.5 us, p99 1569.5 us | back-to-back 22 %, bursts 1.3 pkts on average | steady: NO (delay drifts -56 us over the run) [first 1 s left out], first window is a transient
+40937 run 1: port 80, 450000 in, 337500 matched, 14964 pps | delay median 282.5 us, p99 440.2 us | back-to-back 72 %, bursts 3.5 pkts on average | steady: YES (ok) [first 1 s left out]
+40938 run 1: port 5500, 446085 in, 446085 matched, 14982 pps | delay median 233.4 us, p99 362.0 us | back-to-back 76 %, bursts 4.1 pkts on average | steady: YES (ok) [first 1 s left out]
+40939 run 1: port 5500, 449619 in, 337219 matched, 14949 pps | delay median 257.4 us, p99 415.0 us | back-to-back 70 %, bursts 3.3 pkts on average | steady: YES (ok) [first 1 s left out]
