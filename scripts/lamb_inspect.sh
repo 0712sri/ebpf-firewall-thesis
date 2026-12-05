@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# scripts/lamb_inspect.sh — answers to Patrik's "what is on the box" questions, from casual-lamb itself.
+# scripts/lamb_inspect.sh —  "what is on the box" , from casual-lamb itself.
 # Runs on casual-lamb (sudo). Loads A and then B2 for a moment (no traffic), shows what is active in
-# each, then turns everything off again. Ask Jenny first.
+# each, then turns everything off again.
 #
 # Usage: sudo bash scripts/lamb_inspect.sh [rules]        default 10
 #

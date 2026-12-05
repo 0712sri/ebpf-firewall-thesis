@@ -3,8 +3,8 @@
 # Runs on apt-kitten. Same packets as pktgen_sender.sh (UDP 10.35.5.203:40000 -> 10.35.4.4), but one
 # pktgen device per stream (eno2@0, eno2@1, ...), each on its own pktgen thread, its own destination
 # port and its own share of the rate. The streams interleave on the wire, so packets that need little
-# work (best) and much work (worst, miss) queue behind each other in casual-lamb: Patrik's queueing
-# question (4 Dec). Every stream has its own pktgen sequence numbers; port + sequence number still
+# work (best) and much work (worst, miss) queue behind each other in casual-lamb.
+# Every stream has its own pktgen sequence numbers; port + sequence number still
 # identify a packet uniquely, so trace_steady.py matches them as before. The streams are slightly
 # desynchronised (see "delay" below) so their packets do not always arrive in clumps.
 #

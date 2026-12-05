@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/lamb_env.sh — control the environment on casual-lamb around every run (Patrik, 4 Dec)
+# scripts/lamb_env.sh — control the environment on casual-lamb around every run 
 #
 # Usage: sudo bash scripts/lamb_env.sh clean            # stop + disable Docker, remove its leftover rules,
 #                                                       #   its empty nat/raw tables and the NAT/conntrack modules
@@ -11,7 +11,7 @@
 # fwexp.sh calls: clean -> (fw_setup.sh <cfg>) -> verify <cfg> -> zero -> run -> (off) -> verify off.
 # verify prints "verify <cfg>: OK" or the problems and exits 1. clean only touches Docker:
 # it never changes IPs, routes, VLANs, the control NIC or the FORWARD policy.
-# Agreed with Patrik: Docker stays disabled; whoever needs it enables it and cleans up after.
+# Docker stays disabled; whoever needs it enables it and cleans up after.
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1

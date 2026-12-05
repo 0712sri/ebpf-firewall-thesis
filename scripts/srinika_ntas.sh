@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/srinika_ntas.sh — the NTAS command on apt-kitten. Lets NTAS (and Patrik) run every
+# scripts/srinika_ntas.sh — the NTAS command on apt-kitten. Lets NTAS run every
 # experiment of the thesis. NTAS/platformcontrol starts it as root, without HOME, in
 # /opt/platformcontrol; it switches to user ubuntu (whose ssh key reaches casual-lamb),
 # goes to the repo and runs the same scripts as the terminal does:
