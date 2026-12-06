@@ -30,4 +30,4 @@ eac9b5432abbf580b17c20e28f900b60  scripts/trace_compare.py
 27ac3bd1ec0f196ce25a13144c4dfed6  scripts/lamb_env.sh
 8aaedc87a2565137ee9a4988aa549ce9  scripts/lamb_inspect.sh
 aaa900e0d051dd982e77c29f394e53e1  scripts/pktgen_mix.sh
-45561c3aa6b7fd6df890893f158e344d  scripts/srinika_ntas.sh
+cca9928abc9c854685a0fdf68d7f4852  scripts/srinika_ntas.sh

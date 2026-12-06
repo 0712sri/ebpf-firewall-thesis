@@ -13,6 +13,7 @@
 #         srinika_ntas.sh PKT_SIZES=64,imix run all 1 10,100,1000 20000   64 B and IMIX
 #         srinika_ntas.sh run all 3 1000 30000,60000,90000,120000,140000   rate sweep, ~1 h
 #         srinika_ntas.sh b2 worst 30000 300000 64 1000      one run, 10 s
+#         srinika_ntas.sh ALLOW_FOREIGN=1 a mix 15000 450000 64 1000   foreign rules (the two counting rules in FORWARD) only warn
 #
 # Results: run -> ~/srinika/results/<config>_<date>_exp<EXPID>_run<RUNID>/ (results.csv, summary.txt, ...)
 #          one run -> appended to ~/srinika/results/ntas.csv
