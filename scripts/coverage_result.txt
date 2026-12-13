@@ -1,0 +1,56 @@
+19772 packets x 33 supported rules = 652476 decisions
+
+feature                             matched mismatches
+protocol tcp                           9808          0
+protocol udp                           9808          0
+protocol icmp                            78          0
+source host /32                        4916          0
+source host, no prefix                 4916          0
+source network /24                     4928          0
+source network /8                      4964          0
+source network, host bits set          4928          0
+source /0 (any)                       19772          0
+negated source /24                    14844          0
+negated source /32                    14856          0
+negated source /0 (nothing)               0          0
+destination /32                        9834          0
+destination /16                        9912          0
+negated destination /16                9860          0
+dport single                            280          0
+dport 0                                 280          0
+dport 65535                             280          0
+dport range                            1680          0
+dport open range N:                     840          0
+dport open range :M                    3920          0
+dport full range                       9800          0
+sport single                            280          0
+sport range                            5880          0
+multiport dports list                   840          0
+multiport dports with range             840          0
+multiport sports list                   560          0
+multiport ports (either)               1608          0
+multiport ports with range             1608          0
+src + dst + proto + dport                35          0
+negated src + dport                     140          0
+comment ignored                         280          0
+no match (always)                     19772          0
+
+refused feature                    result
+connection tracking                refused: line 5: cannot translate exactly (-m conntrack): -A ALLOW -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+state                              refused: line 5: cannot translate exactly (-m state): -A ALLOW -m state --state NEW -j ACCEPT
+rate limit                         refused: line 5: cannot translate exactly (-m limit): -A ALLOW -m limit --limit 5/s -j ACCEPT
+input interface                    refused: line 5: cannot translate exactly (option -i): -A ALLOW -i eth0 -j ACCEPT
+output interface                   refused: line 5: cannot translate exactly (option -o): -A ALLOW -o eth1 -j ACCEPT
+REJECT target                      refused: line 5: only ACCEPT/DROP allowed here: -A ALLOW -p tcp --dport 23 -j REJECT
+LOG target                         refused: line 5: only ACCEPT/DROP allowed here: -A ALLOW -p tcp --dport 23 -j LOG
+negated protocol                   refused: line 5: cannot translate exactly (protocol ! tcp): -A ALLOW ! -p tcp -j ACCEPT
+other protocol (gre)               refused: line 5: cannot translate exactly (protocol gre): -A ALLOW -p gre -j ACCEPT
+negated dport                      refused: line 5: cannot translate exactly (! --dport): -A ALLOW -p tcp ! --dport 80 -j ACCEPT
+negated multiport                  refused: line 5: cannot translate exactly (! --dports): -A ALLOW -p tcp -m multiport ! --dports 80,443 -j ACCEPT
+port without protocol              refused: line 5: cannot translate exactly (port match without -p tcp/udp): -A ALLOW --dport 80 -j ACCEPT
+icmp type                          refused: line 5: cannot translate exactly (option --icmp-type): -A ALLOW -p icmp --icmp-type echo-request -j ACCEPT
+mac match                          refused: line 5: cannot translate exactly (-m mac): -A ALLOW -m mac --mac-source 00:11:22:33:44:55 -j ACCEPT
+bad port range                     refused: line 5: cannot translate exactly (bad port 2000:1000): -A ALLOW -p tcp --dport 2000:1000 -j ACCEPT
+jump to other chain                refused: line 5: only ACCEPT/DROP allowed here: -A ALLOW -p tcp -j MYCHAIN
+
+supported: 0 mismatches;  refused with line number: 16/16
