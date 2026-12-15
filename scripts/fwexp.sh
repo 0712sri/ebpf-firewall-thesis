@@ -22,6 +22,7 @@
 #                         TOL_PCT=1 tolerance of the count checks, % of the packets sent
 #                         ALLOW_FOREIGN=1  rules that are not ours only warn
 #                         GECKO_CHECK=0    skip the smooth-gecko reachability check
+#                         NO_STATS=1       bpf_stats stay off (no processing time for B; cost of the measurement)
 #
 # NTAS: select streams 010000010201 + 010000010202 to also get the MP captures.
 
@@ -76,7 +77,7 @@ fi
 lamb "sudo bash scripts/lamb_env.sh clean"
 
 # 3. config
-lamb "sudo bash scripts/fw_setup.sh $CFG $RULES $TRACE"
+lamb "sudo env NO_STATS=${NO_STATS:-0} bash scripts/fw_setup.sh $CFG $RULES $TRACE"
 lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 
 # 4. only this config is loaded, nothing else

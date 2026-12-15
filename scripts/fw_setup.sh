@@ -9,6 +9,7 @@
 #   b2      eBPF compressed       (obj/nN/firewall_b2.bpf.o)
 #   off     remove everything this script ever adds
 #   status  show what is active
+#   NO_STATS=1 (environment): do not switch on bpf_stats, to measure what the statistics cost
 #   trace   also time netfilter (obj/nft_timer.bpf.o, fentry/fexit on nft_do_chain at FORWARD):
 #           gives config A a per-packet time like bpf_stats gives B. Observes only.
 #
@@ -25,6 +26,7 @@ IFACE_OUT=enp0s25.3154    # to smooth-gecko   (egress counter)
 CFG=${1:-status}
 N=${2:-10}                # rule set size (10, 100, 1000)
 TRACE=${3:-}              # "trace" = also attach the netfilter timer
+STATS=$([ "${NO_STATS:-0}" = 1 ] && echo 0 || echo 1)   # NO_STATS=1: leave bpf_stats off (cost of the measurement)
 NFT_PIN=/sys/fs/bpf/nft_timer
 OBJ=obj/n$N              # make builds obj/n10, obj/n100, obj/n1000
 
@@ -79,7 +81,7 @@ case "$CFG" in
         bash scripts/tc_attach.sh attach "$IFACE_IN" "$OBJ/firewall_${CFG}.bpf.o" tc >/dev/null
         counter_on
         trace_on
-        sysctl -qw kernel.bpf_stats_enabled=1
+        sysctl -qw kernel.bpf_stats_enabled=$STATS
         ;;
     b1)
         off
@@ -93,7 +95,7 @@ case "$CFG" in
             || { echo "B1 did not attach:"; cat /tmp/b1_loader.log; off; exit 1; }
         counter_on
         trace_on
-        sysctl -qw kernel.bpf_stats_enabled=1
+        sysctl -qw kernel.bpf_stats_enabled=$STATS
         ;;
     status)
         ;;
