@@ -23,6 +23,7 @@
 #                         ALLOW_FOREIGN=1  rules that are not ours only warn
 #                         GECKO_CHECK=0    skip the smooth-gecko reachability check
 #                         NO_STATS=1       bpf_stats stay off (no processing time for B; cost of the measurement)
+#                         NO_SAMPLER=1     no clock sampling or per-second reading on casual-lamb during the traffic
 #
 # NTAS: select streams 010000010201 + 010000010202 to also get the MP captures.
 
@@ -90,16 +91,20 @@ lamb "sudo bash scripts/lamb_env.sh zero"
 before=$(lamb "sudo bash scripts/fw_stats.sh read")
 SECS=$(( (COUNT + PPS - 1) / PPS ))          # traffic duration; clock is sampled during it, on CPU 0
                                              # (packets are processed on CPU 3, see the cpus column)
+# NO_SAMPLER=1: nothing runs on casual-lamb during the traffic (no clock sampling, no per-second
+# counter reading, no ssh output), to measure the bare setup; the clock and per-second columns stay empty
+if [ "${NO_SAMPLER:-0}" != 1 ]; then
 lamb "sudo taskset -c 0 bash scripts/fw_stats.sh freq $SECS" > "$FQ" 2>/dev/null & FQ_PID=$!
 # the per-packet time once per second, to check that it is steady during the run (also on CPU 0)
 lamb "sudo taskset -c 0 bash scripts/fw_stats.sh series $SECS" > "$FS" 2>/dev/null & FS_PID=$!
+fi
 if [ "$POS" = mix ]; then
     pg=$(sudo bash scripts/pktgen_mix.sh "$PPS" "$PKT_SIZE" "$COUNT" "$MIX")
 else
     pg=$(sudo bash scripts/pktgen_sender.sh "$PPS" "$PKT_SIZE" "$COUNT" "$PORT")
 fi
-wait "$FQ_PID" || true; FQ_PID=
-wait "$FS_PID" || true; FS_PID=
+[ -n "$FQ_PID" ] && { wait "$FQ_PID" || true; }; FQ_PID=
+[ -n "$FS_PID" ] && { wait "$FS_PID" || true; }; FS_PID=
 fq=$(cat "$FQ")
 # steady state of the per-packet CPU time: ns/packet per second (bpf_stats for B, netfilter timer
 # for A), leaving out partial seconds and the first full second (start-up). cpu_drift_pct = second
