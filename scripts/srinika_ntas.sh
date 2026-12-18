@@ -5,7 +5,7 @@
 # goes to the repo and runs the same scripts as the terminal does:
 #
 #   srinika_ntas.sh run <a|b0|b1|b2|all> [reps] ["rule sizes"] ["pps ..."]   a whole measurement (run.sh)
-#   srinika_ntas.sh <a|b0|b1|b2> <best|middle|worst|miss> [pps] [count] [pkt_size] [rules]   one run (fwexp.sh)
+#   srinika_ntas.sh <none|a|b0|b1|b2> <best|middle|worst|miss> [pps] [count] [pkt_size] [rules]   one run (fwexp.sh)
 #
 #   Lists with commas, no quotes (NTAS cannot take quotes inside the command):
 #   e.g.  srinika_ntas.sh run all 1 10                       quick check, 16 runs, ~5 min
@@ -35,6 +35,7 @@ echo "[ntas] exp=${EXPID:-?} run=${RUNID:-?} key=${KEYID:-?} repo=$(git rev-pars
 #   TRACE_NFT=1        also time iptables (netfilter timer)
 #   NO_STATS=1         leave the eBPF statistics off (to measure what they cost)
 #   NO_SAMPLER=1       nothing runs on casual-lamb during the traffic (clock sampling, per-second reading)
+#   NO_COUNTER=1       no egress counter on casual-lamb (NTAS counts the packets out)
 #   PKT_SIZES=64,imix  64-byte and IMIX packets, interleaved
 #   DURATION=2         seconds of traffic per run (default 10; shorter = smaller traces)
 #   STRICT=0           count checks only warn (overload runs, where packet loss is the result)
@@ -43,7 +44,7 @@ echo "[ntas] exp=${EXPID:-?} run=${RUNID:-?} key=${KEYID:-?} repo=$(git rev-pars
 #   GECKO_CHECK=0      skip the smooth-gecko reachability check
 #   MIX=best:25,middle:25,worst:25,miss:25   shares of the traffic mix (position "mix")
 #   e.g. srinika_ntas.sh TRACE_NFT=1 run all 1 10,100,1000
-while [[ "${1:-}" =~ ^(TRACE_NFT|NO_STATS|NO_SAMPLER|PKT_SIZES|DURATION|STRICT|TOL_PCT|ALLOW_FOREIGN|GECKO_CHECK|MIX)=([A-Za-z0-9,:]+)$ ]]; do
+while [[ "${1:-}" =~ ^(TRACE_NFT|NO_STATS|NO_SAMPLER|NO_COUNTER|PKT_SIZES|DURATION|STRICT|TOL_PCT|ALLOW_FOREIGN|GECKO_CHECK|MIX)=([A-Za-z0-9,:]+)$ ]]; do
     if [ "${BASH_REMATCH[1]}" = MIX ]; then export "MIX=${BASH_REMATCH[2]}"     # keeps its commas: best:40,worst:60
     else export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]//,/ }"; fi
     echo "[ntas] ${BASH_REMATCH[1]}=${BASH_REMATCH[2]}" | tee -a "$LOG"

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # scripts/fwexp.sh — ONE experiment run. Runs on apt-kitten (NTAS command).
 #
-# Usage: bash fwexp.sh <a|b0|b1|b2> <best|middle|worst|miss|mix> [pps] [count] [pkt_size] [rules]
+# Usage: bash fwexp.sh <none|a|b0|b1|b2> <best|middle|worst|miss|mix> [pps] [count] [pkt_size] [rules]
+#   none: baseline, casual-lamb only forwards: nothing of ours is attached (no program, no egress
+#         counter, no timer); the packets out are counted by the interface (out_pkts) and by NTAS
 #   e.g. bash fwexp.sh b2 best 30000 300000
 #   mix: several streams at once (pktgen_mix.sh), shares from MIX=position:percent,...
 #        default MIX=best:25,middle:25,worst:25,miss:25; pps and count are the totals
@@ -24,6 +26,7 @@
 #                         GECKO_CHECK=0    skip the smooth-gecko reachability check
 #                         NO_STATS=1       bpf_stats stay off (no processing time for B; cost of the measurement)
 #                         NO_SAMPLER=1     no clock sampling or per-second reading on casual-lamb during the traffic
+#                         NO_COUNTER=1     no egress counter (the check uses the interface count out_pkts)
 #
 # NTAS: select streams 010000010201 + 010000010202 to also get the MP captures.
 
@@ -31,7 +34,7 @@ set -euo pipefail
 export HOME=${HOME:-/home/ubuntu}          # NTAS may start us without HOME
 cd "$(dirname "$0")/.."                     # run from the repo root, wherever we are started from
 
-CFG=${1:?config: a|b0|b1|b2}
+CFG=${1:?config: none|a|b0|b1|b2}
 POS=${2:?position: best|middle|worst|miss}
 PPS=${3:-30000}
 COUNT=${4:-300000}
@@ -49,7 +52,9 @@ case "$POS" in
     mix) PORT=9900; MIX=${MIX:-best:25,middle:25,worst:25,miss:25} ;;   # the forwarded-packet counter follows the worst stream
     *) echo "position must be best|middle|worst|miss|mix"; exit 1 ;;
 esac
-case "$CFG" in a|b0|b1|b2) ;; *) echo "config must be a|b0|b1|b2"; exit 1 ;; esac
+case "$CFG" in none|a|b0|b1|b2) ;; *) echo "config must be none|a|b0|b1|b2"; exit 1 ;; esac
+# no egress counter for config none, or with NO_COUNTER=1
+NOCTR=$({ [ "$CFG" = none ] || [ "${NO_COUNTER:-0}" = 1 ]; } && echo 1 || echo 0)
 
 lamb() { ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$LAMB" "cd $REPO && $*"; }   # -n: never read our stdin
 err()  { echo "ERROR: $*"; exit 1; }
@@ -78,11 +83,11 @@ fi
 lamb "sudo bash scripts/lamb_env.sh clean"
 
 # 3. config
-lamb "sudo env NO_STATS=${NO_STATS:-0} bash scripts/fw_setup.sh $CFG $RULES $TRACE"
-lamb "sudo bash scripts/fw_stats.sh prep $PORT"
+lamb "sudo env NO_STATS=${NO_STATS:-0} NO_COUNTER=$NOCTR bash scripts/fw_setup.sh $CFG $RULES $TRACE"
+[ "$NOCTR" = 1 ] || lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 
 # 4. only this config is loaded, nothing else
-lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} bash scripts/lamb_env.sh verify $CFG" || err "casual-lamb is not in the expected state"
+lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} NO_COUNTER=$NOCTR bash scripts/lamb_env.sh verify $CFG" || err "casual-lamb is not in the expected state"
 
 # 5. zero the counters (bpf_stats cannot be zeroed: every counter is also read before and after)
 lamb "sudo bash scripts/lamb_env.sh zero"
@@ -159,16 +164,17 @@ pct() { awk -v a="$1" -v b="$2" 'BEGIN{ if (b>0) printf "%.2f", 100*a/b; else pr
 cpu_total=$(delta cpu_total)
 cpu_busy_pct=$(pct "$(delta cpu_busy)" "$cpu_total")      # all CPUs of casual-lamb
 cpu_sirq_pct=$(pct "$(delta cpu_sirq)" "$cpu_total")
-expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && echo drop || echo accept)
+expected=$([ "$POS" = miss ] && [ "$CFG" != b0 ] && [ "$CFG" != none ] && echo drop || echo accept)
 if [ "$POS" = mix ]; then
     expected=mix
     MISS_PCT=$(grep -oP '(^|,)miss:\K[0-9]+' <<<"$MIX" || echo 0)
-    [ "$CFG" = b0 ] && MISS_PCT=0                # B0 accepts everything
+    { [ "$CFG" = b0 ] || [ "$CFG" = none ]; } && MISS_PCT=0   # B0 and none accept everything
     PORT=$(tr ':,' '-+' <<<"$MIX")               # the mix goes into the dst_port column, CSV-safe
 fi
 
 # 7. do the counts add up? sent = arrived on the test VLAN = forwarded (accept) or 0 forwarded (drop)
 in_pkts=$(delta in_pkts); fwd=$(delta fwd)
+fwdc=$fwd; [ "$NOCTR" = 1 ] && fwdc=$(delta out_pkts)   # no egress counter: the interface count
 tol=$(( COUNT * ${TOL_PCT:-1} / 100 )); [ "$tol" -lt 50 ] && tol=50
 problems=()
 if [ "$POS" = mix ]; then                     # per-stream counts are rounded down: up to 1 packet per stream
@@ -183,9 +189,9 @@ if [ "$expected" = mix ]; then
     [ "$out_pkts" -lt $((want - tol)) ] && problems+=("only $out_pkts of the $want accepted packets of the mix left casual-lamb")
     [ "$out_pkts" -gt $((want + tol)) ] && problems+=("$out_pkts packets left casual-lamb for $want accepted in the mix")
 elif [ "$expected" = accept ]; then
-    [ "$fwd" -lt $((in_pkts - tol)) ] && problems+=("only $fwd of $in_pkts forwarded on accept")
+    [ "$fwdc" -lt $((in_pkts - tol)) ] && problems+=("only $fwdc of $in_pkts forwarded on accept")
 else
-    [ "$fwd" -gt "$tol" ] && problems+=("$fwd forwarded on drop")
+    [ "$fwdc" -gt "$tol" ] && problems+=("$fwdc forwarded on drop")
 fi
 if [ ${#problems[@]} -gt 0 ]; then
     CHECK=$(IFS=';'; echo "${problems[*]}" | tr ',' ' ')

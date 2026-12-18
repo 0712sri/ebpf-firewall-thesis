@@ -75,7 +75,7 @@ verify() {
         b0)  want_in=firewall_empty; want_jump=0 ;;
         b1)  want_in=chain_input; want_jump=0 ;;
         b2)  want_in=firewall_compre; want_jump=0 ;;     # tc shows the first 15 characters of the name
-        off) want_in=none; want_jump=0 ;;
+        off|none) want_in=none; want_jump=0 ;;
         *)   echo "verify: unknown config $cfg"; exit 1 ;;
     esac
 
@@ -101,11 +101,14 @@ verify() {
     ing=$(tc filter show dev "$IFACE_IN" ingress 2>/dev/null | grep -oP 'name \K\S+' | sort -u | paste -sd, -)
     eg=$(tc filter show dev "$IFACE_OUT" egress 2>/dev/null | grep -oP 'name \K\S+' | sort -u | paste -sd, -)
     [ "${ing:-none}" = "$want_in" ] || bad+=("ingress on $IFACE_IN: ${ing:-none} (expected $want_in)")
+    if [ "$cfg" = none ] || [ "${NO_COUNTER:-0}" = 1 ]; then
+        [ -z "$eg" ] || bad+=("egress on $IFACE_OUT: $eg (expected nothing: config none / NO_COUNTER=1)")
+    fi
     if [ "$cfg" = off ]; then
         [ -z "$eg" ] || bad+=("egress on $IFACE_OUT still has: $eg")
         pgrep -x b1_loader >/dev/null && bad+=("b1_loader still running")
         [ -d /sys/fs/bpf/nft_timer ] && bad+=("netfilter timer still pinned")
-    else
+    elif [ "$cfg" != none ] && [ "${NO_COUNTER:-0}" != 1 ]; then
         [ "$eg" = count_forwarded ] || bad+=("egress on $IFACE_OUT: ${eg:-none} (expected count_forwarded)")
     fi
     for i in "$NIC" "$IFACE_IN" "$IFACE_OUT"; do
@@ -115,8 +118,8 @@ verify() {
     # B accepts at TC and hands the packet on to netfilter: with FORWARD policy DROP and no rule
     # that accepts it there, every packet B accepts would be dropped by netfilter
     local pol; pol=$(iptables -S FORWARD | awk '/^-P FORWARD/{print $3}')
-    case "$cfg" in b0|b1|b2)
-        [ "$pol" = DROP ] && bad+=("FORWARD policy is DROP: packets B accepts would be dropped in netfilter") ;;
+    case "$cfg" in none|b0|b1|b2)
+        [ "$pol" = DROP ] && bad+=("FORWARD policy is DROP: packets B (or the baseline) accepts would be dropped in netfilter") ;;
     esac
 
     if [ ${#bad[@]} -eq 0 ]; then
@@ -150,5 +153,5 @@ case "${1:-}" in
     clean)  clean ;;
     verify) verify "${2:-}" ;;
     zero)   zero ;;
-    *) echo "Usage: $0 clean | verify <a|b0|b1|b2|off> | zero"; exit 1 ;;
+    *) echo "Usage: $0 clean | verify <none|a|b0|b1|b2|off> | zero"; exit 1 ;;
 esac

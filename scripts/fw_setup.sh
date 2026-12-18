@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # scripts/fw_setup.sh — switch the firewall config on casual-lamb
 #
-# Usage: sudo bash scripts/fw_setup.sh <a|b0|b1|b2|off|status> [N] [trace]
+# Usage: sudo bash scripts/fw_setup.sh <none|a|b0|b1|b2|off|status> [N] [trace]
 #   N = rule set size: 10 (default), 100, 1000 (rules/config_a_N.rules, obj/nN/)
+#   none    baseline: only forwarding, nothing of ours attached (no program, no counter, no timer)
 #   a       iptables (config_a_setup.sh), scoped to the test VLAN
 #   b0      eBPF empty baseline   (obj/nN/firewall_b0.bpf.o)
 #   b1      eBPF tail calls       (obj/b1_loader, runs in the background)
@@ -10,6 +11,7 @@
 #   off     remove everything this script ever adds
 #   status  show what is active
 #   NO_STATS=1 (environment): do not switch on bpf_stats, to measure what the statistics cost
+#   NO_COUNTER=1 (environment): no egress counter (NTAS counts the packets out instead)
 #   trace   also time netfilter (obj/nft_timer.bpf.o, fentry/fexit on nft_do_chain at FORWARD):
 #           gives config A a per-packet time like bpf_stats gives B. Observes only.
 #
@@ -50,6 +52,7 @@ trace_on() {
 }
 
 counter_on() {
+    [ "${NO_COUNTER:-0}" = 1 ] && return 0
     tc qdisc add dev "$IFACE_OUT" clsact
     tc filter add dev "$IFACE_OUT" egress bpf da obj obj/pkt_counter_port.bpf.o sec tc
 }
@@ -66,7 +69,7 @@ status() {
 }
 
 case "$CFG" in
-    off)
+    off|none)
         off
         ;;
     a)
@@ -100,7 +103,7 @@ case "$CFG" in
     status)
         ;;
     *)
-        echo "Usage: $0 <a|b0|b1|b2|off|status> [N] [trace]"; exit 1
+        echo "Usage: $0 <none|a|b0|b1|b2|off|status> [N] [trace]"; exit 1
         ;;
 esac
 status
