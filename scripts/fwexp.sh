@@ -27,6 +27,8 @@
 #                         NO_STATS=1       bpf_stats stay off (no processing time for B; cost of the measurement)
 #                         NO_SAMPLER=1     no clock sampling or per-second reading on casual-lamb during the traffic
 #                         NO_COUNTER=1     no egress counter (the check uses the interface count out_pkts)
+#                         CLOCK_KHZ=2000000  fixed CPU clock on casual-lamb for this run (fw_clock.sh), always
+#                                          reset when the run ends; unset = the clock follows the load as usual
 #
 # NTAS: select streams 010000010201 + 010000010202 to also get the MP captures.
 
@@ -64,6 +66,7 @@ FQ=$(mktemp); FQ_PID=; FS=$(mktemp); FS_PID=; DONE=0; CHECK=ok
 cleanup() {
     rc=$?; [ -n "$FQ_PID" ] && kill "$FQ_PID" 2>/dev/null; [ -n "$FS_PID" ] && kill "$FS_PID" 2>/dev/null; rm -f "$FQ" "$FS"
     lamb "sudo bash scripts/fw_setup.sh off" >/dev/null 2>&1 || true
+    [ -n "${CLOCK_KHZ:-}" ] && { lamb "sudo bash scripts/fw_clock.sh reset" || { echo "ERROR: CPU clock not reset"; rc=1; }; }
     # 9. nothing of ours may be left on casual-lamb
     if ! lamb "sudo env ALLOW_FOREIGN=${ALLOW_FOREIGN:-0} bash scripts/lamb_env.sh verify off"; then
         echo "ERROR: casual-lamb is not clean after the run"; rc=1
@@ -82,7 +85,8 @@ fi
 # 2. clean the environment (Docker off and its rules removed; agreed with Patrik)
 lamb "sudo bash scripts/lamb_env.sh clean"
 
-# 3. config
+# 3. config (and, only with CLOCK_KHZ, a fixed CPU clock; reset in cleanup)
+[ -n "${CLOCK_KHZ:-}" ] && lamb "sudo bash scripts/fw_clock.sh fix $CLOCK_KHZ"
 lamb "sudo env NO_STATS=${NO_STATS:-0} NO_COUNTER=$NOCTR bash scripts/fw_setup.sh $CFG $RULES $TRACE"
 [ "$NOCTR" = 1 ] || lamb "sudo bash scripts/fw_stats.sh prep $PORT"
 

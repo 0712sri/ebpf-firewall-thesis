@@ -43,8 +43,9 @@ echo "[ntas] exp=${EXPID:-?} run=${RUNID:-?} key=${KEYID:-?} repo=$(git rev-pars
 #   ALLOW_FOREIGN=1    iptables rules that are not ours only warn
 #   GECKO_CHECK=0      skip the smooth-gecko reachability check
 #   MIX=best:25,middle:25,worst:25,miss:25   shares of the traffic mix (position "mix")
+#   CLOCK_KHZ=2000000  fixed CPU clock on casual-lamb for this run (only with Patrik's OK), reset afterwards
 #   e.g. srinika_ntas.sh TRACE_NFT=1 run all 1 10,100,1000
-while [[ "${1:-}" =~ ^(TRACE_NFT|NO_STATS|NO_SAMPLER|NO_COUNTER|PKT_SIZES|DURATION|STRICT|TOL_PCT|ALLOW_FOREIGN|GECKO_CHECK|MIX)=([A-Za-z0-9,:]+)$ ]]; do
+while [[ "${1:-}" =~ ^(TRACE_NFT|NO_STATS|NO_SAMPLER|NO_COUNTER|PKT_SIZES|DURATION|STRICT|TOL_PCT|ALLOW_FOREIGN|GECKO_CHECK|MIX|CLOCK_KHZ)=([A-Za-z0-9,:]+)$ ]]; do
     if [ "${BASH_REMATCH[1]}" = MIX ]; then export "MIX=${BASH_REMATCH[2]}"     # keeps its commas: best:40,worst:60
     else export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]//,/ }"; fi
     echo "[ntas] ${BASH_REMATCH[1]}=${BASH_REMATCH[2]}" | tee -a "$LOG"
