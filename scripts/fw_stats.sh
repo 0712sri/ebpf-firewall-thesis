@@ -149,16 +149,29 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
         ;;
     series)
         # Once per second for <secs> (run it DURING the traffic, pinned to CPU 0 like freq): the
-        # cumulative counters that give the per-packet time, so the steady state of the CPU time
-        # can be checked second by second (Patrik, 4 Dec). One line per sample:
-        #   t=<s since start> run_ns= run_cnt= (bpf_stats, B) nft_ns= nft_calls= (netfilter timer) in_pkts=
+        # cumulative counters, so every quantity can be followed second by second (steady state of
+        # each configuration under load, Patrik 20 Dec). Samples are taken on whole seconds after
+        # the start (no drift). One line per sample, all values cumulative since boot:
+        #   t=<ms since start>
+        #   run_ns run_cnt     bpf_stats of the entry program (B0/B1/B2)
+        #   nft_ns nft_calls   netfilter timer (A, when attached)
+        #   in_pkts out_pkts   packets received on the test VLAN / sent on the VLAN to smooth-gecko
+        #   fwd                egress counter: forwarded test packets (UDP to the test port)
+        #   nic_missed         packets the NIC could not store (lost before the kernel saw them)
+        #   sn_drop sn_squeeze /proc/net/softnet_stat: backlog drops, NAPI rounds cut short
+        #   irqs               NIC interrupts
+        #   idle_us            time the packet core (PKT_CPU, default 3) spent in deep idle (C2+), us
         SECS=${2:?seconds}
+        PKT_CPU=${PKT_CPU:-3}
         PROG=$(tc filter show dev "$IFACE_IN" ingress 2>/dev/null | grep -oP ' id \K[0-9]+' | head -1 || true)
-        NMID=$($BPFTOOL -j map show name nft_stats 2>/dev/null | python3 -c 'import json,sys
-d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")' 2>/dev/null || true)
+        mapid() { $BPFTOOL -j map show name "$1" 2>/dev/null | python3 -c 'import json,sys
+d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")' 2>/dev/null || true; }
+        NMID=$(mapid nft_stats); CMID=$(mapid fwd_counter)
+        rd() { local v=0; read -r v 2>/dev/null < "$1" || v=0; echo "$v"; }
+        exec {SLP}<> <(:)                                     # read -t on it = sleep without a new process
         t0=${EPOCHREALTIME/[.,]/}
-        for _ in $(seq 0 "$SECS"); do
-            rn=0; rc=0; nn=0; nc=0
+        for k in $(seq 0 "$SECS"); do
+            rn=0; rc=0; nn=0; nc=0; fw=0
             if [ -n "$PROG" ]; then
                 info=$($BPFTOOL prog show id "$PROG")
                 rn=$(grep -oP 'run_time_ns \K[0-9]+' <<<"$info" || echo 0)
@@ -167,10 +180,21 @@ d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]["id"] if 
             if [ -n "$NMID" ]; then
                 d=$(dump_percpu "$NMID"); nn=$(grep -oP 'k0=\K[0-9]+' <<<"$d" || echo 0); nc=$(grep -oP 'k1=\K[0-9]+' <<<"$d" || echo 0)
             fi
-            read -r ip < "/sys/class/net/$IFACE_IN/statistics/rx_packets"
+            [ -n "$CMID" ] && fw=$(dump_percpu "$CMID" | grep -oP 'k0=\K[0-9]+' || echo 0)
+            ip=$(rd "/sys/class/net/$IFACE_IN/statistics/rx_packets")
+            op=$(rd /sys/class/net/enp0s25.3154/statistics/tx_packets)
+            nm=$(rd /sys/class/net/enp0s25/statistics/rx_missed_errors)
+            sd=0; sq=0
+            while read -r _ d q _; do sd=$((sd + 0x$d)); sq=$((sq + 0x$q)); done < /proc/net/softnet_stat
+            iq=$(awk '/enp0s25/{for(i=2;i<=NF;i++) if($i ~ /^[0-9]+$/) s+=$i} END{print s+0}' /proc/interrupts)
+            id=0
+            for f in /sys/devices/system/cpu/cpu$PKT_CPU/cpuidle/state[2-9]/time; do
+                [ -r "$f" ] && { read -r v < "$f"; id=$((id + v)); }
+            done
             now=${EPOCHREALTIME/[.,]/}
-            echo "t=$(( (now - t0) / 1000 ))ms run_ns=$rn run_cnt=$rc nft_ns=$nn nft_calls=$nc in_pkts=$ip"
-            sleep 1
+            echo "t=$(( (now - t0) / 1000 ))ms run_ns=$rn run_cnt=$rc nft_ns=$nn nft_calls=$nc in_pkts=$ip out_pkts=$op fwd=$fw nic_missed=$nm sn_drop=$sd sn_squeeze=$sq irqs=$iq idle_us=$id"
+            next=$(( t0 + (k + 1) * 1000000 )); now=${EPOCHREALTIME/[.,]/}
+            [ "$next" -gt "$now" ] && read -r -t "$(awk -v d=$(( next - now )) 'BEGIN{printf "%.6f", d/1e6}')" -u "$SLP" || true
         done
         ;;
     *)
